@@ -2,9 +2,12 @@ name: Dependabot Auto-Merge
 
 on: pull_request
 
+# GITHUB_TOKEN only reads the update metadata. Auto-merge is enabled with a GitHub App token
+# instead: GitHub starts no workflow for a push made with GITHUB_TOKEN, so a merge it performed
+# never ran "Build Main" and never published an image. A merge performed for the app does.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   auto_merge:
@@ -19,9 +22,19 @@ jobs:
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Enable auto-merge for patch and minor updates
+    # Workflows started by Dependabot read Dependabot secrets, not Actions secrets:
+    # both values are stored under Settings → Secrets and variables → Dependabot.
+    - name: Create GitHub App token
+      id: app-token
       if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ secrets.AUTOMERGE_APP_CLIENT_ID }}
+        private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+
+    - name: Enable auto-merge for patch and minor updates
+      if: steps.app-token.outcome == 'success'
       run: gh pr merge --auto --squash "$PR_URL"
       env:
         PR_URL: ${{ github.event.pull_request.html_url }}
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
