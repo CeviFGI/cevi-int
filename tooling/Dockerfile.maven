@@ -11,10 +11,13 @@ FROM eclipse-temurin:25-jdk-noble
 # This is the `playwright install --with-deps chromium` package list for Noble;
 # it is baked in at build time because installing it at run time would need root,
 # which conflicts with running the container as the host user (NFR-033).
+# libatomic1 is not a Chromium dependency: the Node.js runtime the Playwright Java
+# driver unpacks to install the browser links against it (since Playwright 1.65).
 RUN apt-get update \
       && apt-get install -y --no-install-recommends \
            ca-certificates \
            fonts-liberation \
+           libatomic1 \
            libasound2t64 \
            libatk-bridge2.0-0t64 \
            libatk1.0-0t64 \
