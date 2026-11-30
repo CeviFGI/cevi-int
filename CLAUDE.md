@@ -118,7 +118,7 @@ These are load-bearing; changing them needs a matching change in `docs/requireme
 - **Descriptions are sanitised before storage**, not before rendering: `HtmlSanitizer.sanitize(...)` in the resource, because `{it.description.raw}` renders them unescaped. The allow-list is documented in `docs/entity_model.md`.
 - **No inline `<script>` in templates** — the Content-Security-Policy keeps `script-src 'self'`. Editor setup lives in `META-INF/resources/js/editor-init.js`.
 - **Secrets are never in `application.properties`** for the `prod` profile. `ProductionSecurityCheck` and `mount_secrets.sh` abort the start if one is missing.
-- The rich-text editor (Jodit, MIT, dependency-free — there is no jQuery in this application) comes from a WebJar and is served under version-less `/webjars/...` URLs by `quarkus-webjars-locator`. Do not check frontend libraries into the repository.
+- The rich-text editor (Jodit, MIT, dependency-free — there is no jQuery in this application) comes from a WebJar and is served under version-less `/webjars/...` URLs by `quarkus-web-dependency-locator`. Do not check frontend libraries into the repository.
 - **The editor is loaded by the two form templates only**, never from `base.qute.html`: public pages must not carry it (NFR-036, `EditorAssetsTest`). `base.qute.html` offers `{#insert head}` and `{#insert scripts}` for that.
 
 ### Design system

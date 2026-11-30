@@ -16,6 +16,7 @@
     <playwright.version>1.65.1</playwright.version>
     <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
     <owasp-html-sanitizer.version>20261110.1</owasp-html-sanitizer.version>
+    <sqlite-jdbc.version>3.54.1.0</sqlite-jdbc.version>
     <webjar-jodit.version>4.17.1</webjar-jodit.version>
     <maven.compiler.release>25</maven.compiler.release>
   </properties>
@@ -88,7 +89,7 @@
          application entirely. -->
     <dependency>
       <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-webjars-locator</artifactId>
+      <artifactId>quarkus-web-dependency-locator</artifactId>
     </dependency>
     <dependency>
       <groupId>org.webjars.npm</groupId>
@@ -99,14 +100,26 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-arc</artifactId>
     </dependency>
+    <!-- SQLite (C-002) is wired up directly instead of through the Quarkiverse extension: the
+         plain xerial driver plus Hibernate's community dialect, configured with
+         quarkus.datasource.db-kind=other. The extension only registered these two and lagged
+         behind Quarkus releases (ADR-011). -->
     <dependency>
-      <groupId>io.quarkiverse.jdbc</groupId>
-      <artifactId>quarkus-jdbc-sqlite</artifactId>
-      <version>3.0.11</version>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-agroal</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>${sqlite-jdbc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-community-dialects</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-junit5</artifactId>
+      <artifactId>quarkus-junit</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
