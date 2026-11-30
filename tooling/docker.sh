@@ -56,11 +56,18 @@ MAVEN_USER_ARGS=(
   -v "${HOME_VOLUME}:/home/dev"
 )
 
+# The image carries the hash of its Dockerfile as a label, so a changed Dockerfile
+# (e.g. a new system library) is picked up without a manual `docker rmi`.
 ensure_image() {
-  if ! "${DOCKER[@]}" image inspect "${IMAGE}" >/dev/null 2>&1; then
-    echo "Building toolchain image ${IMAGE} (one-time)..." >&2
-    "${DOCKER[@]}" build -t "${IMAGE}" \
-      -f "${PROJECT_ROOT}/tooling/Dockerfile.maven" "${PROJECT_ROOT}/tooling"
+  local dockerfile="${PROJECT_ROOT}/tooling/Dockerfile.maven"
+  local wanted current
+  wanted="$(sha256sum "${dockerfile}" | cut -d' ' -f1)"
+  current="$("${DOCKER[@]}" image inspect -f '{{index .Config.Labels "dockerfile-sha256"}}' \
+    "${IMAGE}" 2>/dev/null || true)"
+  if [[ "${current}" != "${wanted}" ]]; then
+    echo "Building toolchain image ${IMAGE} (Dockerfile changed or image missing)..." >&2
+    "${DOCKER[@]}" build -t "${IMAGE}" --label "dockerfile-sha256=${wanted}" \
+      -f "${dockerfile}" "${PROJECT_ROOT}/tooling"
   fi
 }
 
