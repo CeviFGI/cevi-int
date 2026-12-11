@@ -25,7 +25,7 @@ import static org.hamcrest.Matchers.not;
  * {@code docs/test_cases/TC-002-voluntary-offer-published-and-found.md}.
  */
 @QuarkusTest
-public class VoluntaryOfferJourneyE2ETest extends PlaywrightTestBase {
+class VoluntaryOfferJourneyE2ETest extends PlaywrightTestBase {
 
     private static final String ORGANISATION = "Zebra Hilfswerk";
     private static final String TERM = "Kinderprojekt";
@@ -36,7 +36,7 @@ public class VoluntaryOfferJourneyE2ETest extends PlaywrightTestBase {
     }
 
     @Test
-    public void offer_is_published_found_and_retired() {
+    void offer_is_published_found_and_retired() {
         // 1 Sign in
         signInAsAdministrator();
 

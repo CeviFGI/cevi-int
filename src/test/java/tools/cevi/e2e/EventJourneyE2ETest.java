@@ -29,7 +29,7 @@ import static org.hamcrest.Matchers.not;
  * {@code docs/test_cases/TC-001-event-published-found-and-retired.md}.
  */
 @QuarkusTest
-public class EventJourneyE2ETest extends PlaywrightTestBase {
+class EventJourneyE2ETest extends PlaywrightTestBase {
 
     private static final String TITLE = "Weltlager Genf 2099";
     private static final String TERM = "Cevi-Gruppen";
@@ -40,7 +40,7 @@ public class EventJourneyE2ETest extends PlaywrightTestBase {
     }
 
     @Test
-    public void event_is_published_found_and_retired() throws IOException {
+    void event_is_published_found_and_retired() throws IOException {
         // 1 Sign in
         signInAsAdministrator();
 
@@ -79,28 +79,8 @@ public class EventJourneyE2ETest extends PlaywrightTestBase {
         assertThat(page.getByText("Ein Lager für alle " + TERM + ".")).isVisible();
         assertThat(page.locator("a[href*='/kontakt']").first()).isVisible();
 
-        // 6 Share event (the Share Dialog is a stand-in, see ShareStandIns)
-        page.addInitScript(ShareStandIns.shareDialog(ShareStandIns.Outcome.SENT));
-        page.navigate(eventAddress);
-        page.getByRole(AriaRole.BUTTON, new com.microsoft.playwright.Page.GetByRoleOptions().setName("Teilen")).click();
-        page.waitForFunction("() => window.__shared.length === 1");
-        @SuppressWarnings("unchecked")
-        Map<String, Object> shared = (Map<String, Object>) page.evaluate("() => window.__shared[0]");
-        assertThat(shared.get("title"), is(TITLE));
-        assertThat((String) shared.get("text"), containsString("1.–8. Juli 2099"));
-        assertThat((String) shared.get("url"), containsString("/anlaesse/detail?slug="));
-        assertThat(page.url(), is(eventAddress));
-
-        // 7 Take event into calendar
-        Download download = page.waitForDownload(() -> page
-                .getByRole(AriaRole.LINK, new com.microsoft.playwright.Page.GetByRoleOptions().setName("In den Kalender")).click());
-        assertThat(download.suggestedFilename(), endsWith(".ics"));
-        String ics = new String(Files.readAllBytes(download.path()), StandardCharsets.UTF_8).replace("\r\n ", "");
-        assertThat(ics, containsString("SUMMARY:" + TITLE));
-        assertThat(ics, containsString("DTSTART;VALUE=DATE:20990701"));
-        assertThat(ics, containsString("DTEND;VALUE=DATE:20990709"));
-        assertThat(ics, containsString("LOCATION:Genf"));
-        assertThat(ics, containsString("/anlaesse/detail?slug="));
+        shareEvent(eventAddress);
+        takeEventIntoCalendar();
 
         // 8 Search for event
         search(TERM);
@@ -142,6 +122,33 @@ public class EventJourneyE2ETest extends PlaywrightTestBase {
 
         // 16 Sign out
         signOut();
+    }
+
+    private void shareEvent(String eventAddress) {
+        // 6 Share event (the Share Dialog is a stand-in, see ShareStandIns)
+        page.addInitScript(ShareStandIns.shareDialog(ShareStandIns.Outcome.SENT));
+        page.navigate(eventAddress);
+        page.getByRole(AriaRole.BUTTON, new com.microsoft.playwright.Page.GetByRoleOptions().setName("Teilen")).click();
+        page.waitForFunction("() => window.__shared.length === 1");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> shared = (Map<String, Object>) page.evaluate("() => window.__shared[0]");
+        assertThat(shared.get("title"), is(TITLE));
+        assertThat((String) shared.get("text"), containsString("1.–8. Juli 2099"));
+        assertThat((String) shared.get("url"), containsString("/anlaesse/detail?slug="));
+        assertThat(page.url(), is(eventAddress));
+    }
+
+    private void takeEventIntoCalendar() throws IOException {
+        // 7 Take event into calendar
+        Download download = page.waitForDownload(() -> page
+                .getByRole(AriaRole.LINK, new com.microsoft.playwright.Page.GetByRoleOptions().setName("In den Kalender")).click());
+        assertThat(download.suggestedFilename(), endsWith(".ics"));
+        String ics = new String(Files.readAllBytes(download.path()), StandardCharsets.UTF_8).replace("\r\n ", "");
+        assertThat(ics, containsString("SUMMARY:" + TITLE));
+        assertThat(ics, containsString("DTSTART;VALUE=DATE:20990701"));
+        assertThat(ics, containsString("DTEND;VALUE=DATE:20990709"));
+        assertThat(ics, containsString("LOCATION:Genf"));
+        assertThat(ics, containsString("/anlaesse/detail?slug="));
     }
 
     private Locator card() {

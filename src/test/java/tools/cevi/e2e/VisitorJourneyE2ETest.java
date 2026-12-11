@@ -24,7 +24,7 @@ import static org.hamcrest.Matchers.is;
  * seeded through the fixtures, which remove them after the test.
  */
 @QuarkusTest
-public class VisitorJourneyE2ETest extends PlaywrightTestBase {
+class VisitorJourneyE2ETest extends PlaywrightTestBase {
 
     private final String message = "CLEANUP Gibt es noch Plätze für das Lager? Antwort an anna@example.org " + UUID.randomUUID();
 
@@ -39,7 +39,7 @@ public class VisitorJourneyE2ETest extends PlaywrightTestBase {
     }
 
     @Test
-    public void visitor_discovers_the_platform_and_contacts_the_working_group() {
+    void visitor_discovers_the_platform_and_contacts_the_working_group() {
         // 1 Open start page
         page.navigate(url("/"));
         assertThat(page.locator(".hero__title")).isVisible();
