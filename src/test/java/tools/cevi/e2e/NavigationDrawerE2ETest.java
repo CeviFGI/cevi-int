@@ -41,7 +41,7 @@ public class NavigationDrawerE2ETest extends PlaywrightTestBase {
     }
 
     @Test
-    public void menu_button_opens_and_closes_the_navigation() {
+    void menu_button_opens_and_closes_the_navigation() {
         page.setViewportSize(PHONE_WIDTH, 667);
         page.navigate(url("/anlaesse"));
 
@@ -59,7 +59,7 @@ public class NavigationDrawerE2ETest extends PlaywrightTestBase {
 
     /** From 900 px the navigation is a row and needs no menu button at all. */
     @Test
-    public void navigation_is_always_visible_on_a_wide_screen() {
+    void navigation_is_always_visible_on_a_wide_screen() {
         page.setViewportSize(DESKTOP_WIDTH, 800);
         page.navigate(url("/anlaesse"));
 
@@ -72,7 +72,7 @@ public class NavigationDrawerE2ETest extends PlaywrightTestBase {
      * and close it again with Space. Nothing here touches the mouse (WCAG 2.1.1, NFR-014).
      */
     @Test
-    public void the_drawer_opens_and_closes_from_the_keyboard_alone() {
+    void the_drawer_opens_and_closes_from_the_keyboard_alone() {
         page.setViewportSize(PHONE_WIDTH, 667);
         page.navigate(url("/anlaesse"));
 
@@ -107,7 +107,7 @@ public class NavigationDrawerE2ETest extends PlaywrightTestBase {
      */
     @ParameterizedTest
     @CsvSource({"/anlaesse, Anlässe", "/volontariat, Volontariat", "/fgi, FGI", "/kontakt, Kontakt"})
-    public void the_current_page_is_marked_in_the_navigation(String route, String label) {
+    void the_current_page_is_marked_in_the_navigation(String route, String label) {
         page.setViewportSize(DESKTOP_WIDTH, 800);
         page.navigate(url(route));
 
@@ -126,7 +126,7 @@ public class NavigationDrawerE2ETest extends PlaywrightTestBase {
      * here rather than with the sign-in tests.
      */
     @Test
-    public void signing_out_is_a_post_carrying_a_token_and_still_reads_as_a_menu_row() {
+    void signing_out_is_a_post_carrying_a_token_and_still_reads_as_a_menu_row() {
         page.setViewportSize(DESKTOP_WIDTH, 800);
         signIn();
 
@@ -142,7 +142,7 @@ public class NavigationDrawerE2ETest extends PlaywrightTestBase {
 
         control.click();
         page.waitForURL("**/auth/loggedOut**");
-        assertTrue(page.getByLabel("Hauptnavigation").getByRole(AriaRole.BUTTON).count() == 0,
+        assertEquals(0, page.getByLabel("Hauptnavigation").getByRole(AriaRole.BUTTON).count(),
                 "after signing out the maintenance row should be gone");
     }
 

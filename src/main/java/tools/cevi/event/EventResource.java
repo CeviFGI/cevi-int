@@ -35,8 +35,12 @@ public class EventResource {
     private static final String CALENDAR_PATH = "/anlaesse/kalender.ics";
     private static final String SLUG_TAKEN = "Es existiert bereits ein anderer Eintrag mit demselben Slug";
 
+    private final Validator validator;
+
     @Inject
-    Validator validator;
+    public EventResource(Validator validator) {
+        this.validator = validator;
+    }
 
     @CheckedTemplate
     public static class Templates {
@@ -251,7 +255,7 @@ public class EventResource {
     private static boolean tryParseDate(String date) {
         try {
             LocalDate.parse(date);
-        } catch (Exception e) {
+        } catch (Exception _) {
             return false;
         }
         return true;

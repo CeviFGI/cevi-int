@@ -27,7 +27,7 @@ IMAGE="cevi-int-tooling"
 # Central for everyone. Discard it with:
 #   docker volume rm cevi-int-tooling-home
 HOME_VOLUME="cevi-int-tooling-home"
-# Application image produced by `docker-image`, matching README/CLAUDE.md.
+# Application image produced by `docker-image`, matching README/AGENTS.md.
 APP_IMAGE="quarkus/international-jvm"
 
 # Most setups can talk to the daemon directly; fall back to sudo if not.

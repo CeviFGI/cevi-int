@@ -1,23 +1,34 @@
-# Project Context
+# Project context
 
-This project follows the AI Unified Process. Read `docs/vision.md`, `docs/requirements.md`,
-and `docs/entity_model.md` for product context before making decisions. Always follow the skill
-when changing requirements, entity-model or use-cases. `docs/deployment.md` holds everything the
-production deployment needs (secrets, rate limiting, TLS, request limits, backup).
+This project follows the AI Unified Process. Before making product, domain, or architecture decisions, read:
 
-## AI Unified Process Workflow
+- the use case or test case you work on, under `docs/use_cases/` and `docs/test_cases/`
+- only the `FR-*`, `NFR-*`, and `C-*` rows of `docs/requirements.md` that the use case links on its
+  `**Requirements:**` line, never the whole catalog
+- `docs/entity_model.md`, and `docs/glossary.md` when it exists
+- the accepted architecture decision records under `docs/architecture/decisions/`
+- `docs/architecture/stack.md` when the project combines layer plugins
+- `docs/open_questions.md` when it exists
+- `docs/vision.md` and the whole `docs/requirements.md` only when you work on the requirements themselves
 
-1. `/requirements`        → derives `docs/requirements.md` from `docs/vision.md`
-2. `/entity-model`        → derives `docs/entity_model.md` from requirements
-3. `/use-case-diagram`    → produces `docs/use_cases.puml`
-4. `/use-case-spec UC-XX` → produces `docs/use_cases/UC-XX-*.md`
-5. No specific skill for implementation. Make sure to write tests for all changes and features.
-6. All newly written code must be checked for Sonar Issues (see Sonar MCP with analyze snippet tool)
+## Workflow rules
 
-Never skip the spec for a use case before implementing it.
-Always read the entity model before writing data access code.
+1. Derive requirements from the product vision.
+2. Reconcile the entity model and use case diagram when requirements change.
+3. Do not implement a use case before its `UC-*.md` specification exists and its `**Status:**` is `Approved`.
+4. Keep requirement, use case, and test case identifiers stable and traceable in code and tests.
+5. Build and test with the installed plugins: with layer plugins, run `/use-case-implement` and `/use-case-test`,
+   which follow the layers in `docs/architecture/stack.md` (set it up with `/stack`); with a combined stack plugin,
+   run its `/implement` and test skills.
+6. Review and preserve the conventions already established in the codebase.
+7. Record a gap or contradiction in a specification with `/open-questions` instead of assuming an answer.
+8. Follow the accepted architecture decision records; record a new architecture decision with
+   `/architecture-decision`, linked to the non-functional requirement or constraint it serves.
 
-The user is watching. You can ask for help, input or also things like visual verification
+## Verification
+
+Run the project's documented build, static analysis, and test commands after implementation. Report any verification
+that could not be completed.
 
 ## Tooling
 

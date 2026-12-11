@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.hamcrest.MatcherAssert.assertThat;
 
 /**
  * UC-010 Search Events and Offers in a real browser: the Live Results while typing (A1), the way

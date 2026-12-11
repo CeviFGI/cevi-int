@@ -3,6 +3,7 @@ package tools.cevi.infra;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -78,7 +79,7 @@ class ExcerptTest {
         assertTrue(excerpt.length() <= 61, "cut plus ellipsis, was " + excerpt.length());
         assertTrue(text.startsWith(excerpt.substring(0, excerpt.length() - 1)),
                 "the excerpt should be a prefix of the text");
-        assertTrue(excerpt.charAt(excerpt.length() - 2) != ' ', "no space before the ellipsis");
+        assertNotEquals(' ', excerpt.charAt(excerpt.length() - 2), "no space before the ellipsis");
         // The 60th character falls inside "Europa"; the excerpt stops after the word before it.
         assertEquals("Zwei Wochen mit rund vierhundert jungen Menschen aus ganz…", excerpt);
     }

@@ -31,8 +31,12 @@ public class VoluntaryResource {
     private static final String SLUG_TAKEN = "Es existiert bereits ein anderes Volontariat mit demselben Slug";
     private static final URI OFFER_LIST = URI.create("/volontariat");
 
+    private final Validator validator;
+
     @Inject
-    Validator validator;
+    public VoluntaryResource(Validator validator) {
+        this.validator = validator;
+    }
 
     /** What the administrator entered in the offer form, already with the sanitised Description. */
     record Entry(String slug, String organization, String organizationLink, String location, String description) {

@@ -1,6 +1,7 @@
 package tools.cevi.infra;
 
 import io.quarkus.logging.Log;
+import io.quarkus.qute.Location;
 import io.quarkus.qute.Template;
 import java.util.UUID;
 import jakarta.inject.Inject;
@@ -16,8 +17,12 @@ import jakarta.ws.rs.ext.Provider;
 @Provider
 public class NotFoundExceptionMapper implements ExceptionMapper<NotFoundException> {
 
+    private final Template error404;
+
     @Inject
-    Template error404;
+    public NotFoundExceptionMapper(@Location("error404") Template error404) {
+        this.error404 = error404;
+    }
 
     /**
      * The media type is set on the response, not by {@code @Produces}: an exception mapper is not

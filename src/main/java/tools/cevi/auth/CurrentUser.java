@@ -26,11 +26,14 @@ public class CurrentUser {
      */
     private static final String CSRF_TOKEN_ATTRIBUTE = "csrf_token";
 
-    @Inject
-    SecurityIdentity identity;
+    private final SecurityIdentity identity;
+    private final CurrentVertxRequest request;
 
     @Inject
-    CurrentVertxRequest request;
+    public CurrentUser(SecurityIdentity identity, CurrentVertxRequest request) {
+        this.identity = identity;
+        this.request = request;
+    }
 
     /** @return {@code true} if the request carries a verified session holding the admin role */
     // UC-006 BR-001: the administrator role decides, not merely a session

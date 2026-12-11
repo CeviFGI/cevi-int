@@ -12,6 +12,7 @@ import org.jboss.logmanager.ExtLogRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import tools.cevi.fixture.Csrf;
 import tools.cevi.infra.DemoData;
 
@@ -125,7 +126,7 @@ class SignInRulesTest {
         User admin = User.find("username", "admin").firstResult();
 
         assertThat(admin.password, not(containsString("admin")));
-        assertThat(BcryptUtil.matches("admin", admin.password), is(true));
+        assertThat(BcryptUtil.matches("admin".toCharArray(), admin.password), is(true));
     }
 
     /** BR-006: a session is accepted for 30 minutes without use, not longer. */
@@ -144,13 +145,14 @@ class SignInRulesTest {
     void first_administrator_account_comes_from_the_deployment() {
         AdminAccountBootstrap bootstrap = new AdminAccountBootstrap();
         bootstrap.username = "admin";
+        Executable startup = () -> QuarkusTransaction.requiringNew().run(() -> bootstrap.startup(null));
         try {
             QuarkusTransaction.requiringNew().run(() -> User.delete("username", "admin"));
 
             bootstrap.password = Optional.empty();
-            assertThrows(IllegalStateException.class, () -> QuarkusTransaction.requiringNew().run(() -> bootstrap.startup(null)));
+            assertThrows(IllegalStateException.class, startup);
             bootstrap.password = Optional.of(" ");
-            assertThrows(IllegalStateException.class, () -> QuarkusTransaction.requiringNew().run(() -> bootstrap.startup(null)));
+            assertThrows(IllegalStateException.class, startup);
             // A lambda, not User::count: a method reference binds to the un-enhanced PanacheEntityBase method
             assertThat(QuarkusTransaction.requiringNew().call(() -> User.count()), is(0L));
 

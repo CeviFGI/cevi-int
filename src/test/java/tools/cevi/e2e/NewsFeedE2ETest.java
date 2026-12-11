@@ -55,7 +55,7 @@ public class NewsFeedE2ETest extends PlaywrightTestBase {
 
     /** Main success scenario steps 1–6, A1, BR-001: find, fetch and follow the News Feed. */
     @Test
-    public void a_visitor_finds_the_news_feed_and_follows_an_item_to_its_event_page() throws Exception {
+    void a_visitor_finds_the_news_feed_and_follows_an_item_to_its_event_page() throws Exception {
         EventFixture.createEvent(title, LocalDate.now().plusDays(7));
 
         // Step 1, BR-001: the visible link in the footer of a public page

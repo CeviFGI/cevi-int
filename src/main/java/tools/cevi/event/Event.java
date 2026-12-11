@@ -20,11 +20,15 @@ import tools.cevi.infra.Changes;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @Table(name = "events")
 @Entity
 public class Event extends PanacheEntityBase {
+    private static final String TODAY = "today";
+    private static final String UPCOMING = "displayDate >= :" + TODAY;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", updatable = false, nullable = false)
@@ -91,7 +95,7 @@ public class Event extends PanacheEntityBase {
     // UC-001 BR-001: listed only while the display date is today or later
     // UC-001 BR-002: closest display date first
     public static List<Event> upcomingEvents() {
-        return list("displayDate >= :today", Sort.by("displayDate"), Parameters.with("today", LocalDate.now()));
+        return list(UPCOMING, Sort.by("displayDate"), Parameters.with(TODAY, LocalDate.now(ZoneId.systemDefault())));
     }
 
     /**
@@ -100,14 +104,14 @@ public class Event extends PanacheEntityBase {
      */
     // UC-008 BR-002: only the nearest events still ahead
     public static List<Event> upcomingEvents(int limit) {
-        return find("displayDate >= :today", Sort.by("displayDate"), Parameters.with("today", LocalDate.now()))
+        return find(UPCOMING, Sort.by("displayDate"), Parameters.with(TODAY, LocalDate.now(ZoneId.systemDefault())))
                 .page(0, limit).list();
     }
 
     /** The Upcoming Events changed most recently, the latest first (UC-013 BR-002). */
     public static List<Event> recentlyChangedUpcoming(int limit) {
-        return find("displayDate >= :today", Sort.by("lastChange", Sort.Direction.Descending).and("id", Sort.Direction.Descending),
-                Parameters.with("today", LocalDate.now())).page(0, limit).list();
+        return find(UPCOMING, Sort.by("lastChange", Sort.Direction.Descending).and("id", Sort.Direction.Descending),
+                Parameters.with(TODAY, LocalDate.now(ZoneId.systemDefault()))).page(0, limit).list();
     }
 
     // UC-001 BR-003: an event is reached under its short name

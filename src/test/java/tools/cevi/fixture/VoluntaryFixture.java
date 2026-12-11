@@ -4,7 +4,6 @@ import io.quarkus.logging.Log;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.callback.QuarkusTestAfterEachCallback;
 import io.quarkus.test.junit.callback.QuarkusTestMethodContext;
-import io.restassured.http.ContentType;
 import org.apache.http.HttpStatus;
 import tools.cevi.infra.Slug;
 import tools.cevi.voluntary.VoluntaryService;
@@ -14,7 +13,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 
-import static io.restassured.RestAssured.given;
 
 public class VoluntaryFixture implements QuarkusTestAfterEachCallback {
     private static final List<Integer> createdVoluntryServices = new LinkedList<>();

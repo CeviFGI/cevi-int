@@ -29,7 +29,7 @@ public class ContactFormE2ETest extends PlaywrightTestBase {
 
     /** UC-005 main success scenario: write, submit, see the confirmation; the message is recorded. */
     @Test
-    public void a_visitor_can_write_and_send_a_message() {
+    void a_visitor_can_write_and_send_a_message() {
         page.navigate(url("/kontakt"));
 
         page.locator("#message").fill(message);
@@ -46,7 +46,7 @@ public class ContactFormE2ETest extends PlaywrightTestBase {
      * page comes back — and it has to lead at the field rather than merely name it (UC-005 BR-008).
      */
     @Test
-    public void a_rejected_submission_keeps_the_text_and_lands_on_the_error_summary() {
+    void a_rejected_submission_keeps_the_text_and_lands_on_the_error_summary() {
         page.navigate(url("/kontakt"));
 
         page.locator("#message").fill(message);
@@ -73,7 +73,7 @@ public class ContactFormE2ETest extends PlaywrightTestBase {
      * off without any test noticing (UC-005 BR-005, FR-032).
      */
     @Test
-    public void the_honeypot_is_out_of_sight_but_still_in_the_page() {
+    void the_honeypot_is_out_of_sight_but_still_in_the_page() {
         page.navigate(url("/kontakt"));
 
         Locator honeypot = page.locator("#website");

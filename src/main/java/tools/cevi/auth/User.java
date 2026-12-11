@@ -35,7 +35,7 @@ public class User extends PanacheEntityBase {
         User user = new User();
         user.username = username;
         // UC-006 BR-002: only an irreversible hash of the password is stored
-        user.password = BcryptUtil.bcryptHash(password);
+        user.password = BcryptUtil.bcryptHash(password.toCharArray());
         user.role = role;
         user.persist();
     }

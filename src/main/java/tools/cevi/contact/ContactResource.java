@@ -24,11 +24,14 @@ import tools.cevi.infra.ValidationMessages;
 
 @Path("kontakt")
 public class ContactResource {
-    @Inject
-    Mailer mailer;
+    private final Mailer mailer;
+    private final Validator validator;
 
     @Inject
-    Validator validator;
+    public ContactResource(Mailer mailer, Validator validator) {
+        this.mailer = mailer;
+        this.validator = validator;
+    }
 
     // UC-005 BR-003: one fixed recipient, taken from the configuration, never from the submission.
     @ConfigProperty(name = "application.contactform.to")
@@ -36,6 +39,9 @@ public class ContactResource {
 
     @CheckedTemplate
     public static class Templates {
+        private Templates() {
+        }
+
         public static native TemplateInstance form(String message, ValidationMessages validationMessages);
         public static native TemplateInstance submitted();
     }

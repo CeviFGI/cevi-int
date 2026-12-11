@@ -22,14 +22,17 @@ import tools.cevi.voluntary.VoluntaryService;
 
 @Path("/")
 public class IndexResource {
-    @ConfigProperty(name = "quarkus.application.version")
-    String version;
+    private final String version;
+    private final Flyway flyway;
+    private final SecurityIdentity identity;
 
     @Inject
-    Flyway flyway;
-
-    @Inject
-    SecurityIdentity identity;
+    public IndexResource(@ConfigProperty(name = "quarkus.application.version") String version,
+                         Flyway flyway, SecurityIdentity identity) {
+        this.version = version;
+        this.flyway = flyway;
+        this.identity = identity;
+    }
 
     // UC-008 BR-002: how much of each list the start page shows before pointing at the whole of it
     private static final int EVENT_TEASERS = 3;
@@ -37,6 +40,9 @@ public class IndexResource {
 
     @CheckedTemplate
     public static class Templates {
+        private Templates() {
+        }
+
         public static native TemplateInstance home(List<Event> events, List<VoluntaryService> services);
         public static native TemplateInstance fgi();
         public static native TemplateInstance datenschutzinformation();

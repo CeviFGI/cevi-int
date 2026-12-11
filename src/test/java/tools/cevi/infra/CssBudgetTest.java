@@ -27,7 +27,7 @@ class CssBudgetTest {
     private static final Pattern IMPORT = Pattern.compile("@import\\s+\"([^\"]+)\"");
     private static final Pattern HEX_COLOUR = Pattern.compile("(#[0-9A-Fa-f]{3,8})\\b");
     private static final Pattern FUNCTIONAL_COLOUR = Pattern.compile("\\b(rgba?\\(|hsla?\\(|oklch\\()");
-    private static final Pattern FONT_SIZE = Pattern.compile("font-size:\\s*([^;]+);");
+    private static final Pattern FONT_SIZE = Pattern.compile("font-size:\\s*+([^;]+);");
 
     /**
      * The token file is the single source of colour and type (NFR-037). This does not prove that

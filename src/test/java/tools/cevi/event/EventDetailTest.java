@@ -24,7 +24,7 @@ public class EventDetailTest {
 
     /** Main success scenario step 5, BR-003: the event is reachable under its short name. */
     @Test
-    public void show_detail() {
+    void show_detail() {
         String title = "CLEANUP show_detail";
         long id = EventFixture.createEvent(title);
         String slug = ((Event)Event.findById(id)).slug;
@@ -43,7 +43,7 @@ public class EventDetailTest {
 
     /** The detail page is where the whole formatted description lives (UC-001 BR-004). */
     @Test
-    public void detail_renders_the_formatted_description() {
+    void detail_renders_the_formatted_description() {
         String title = "CLEANUP detail_renders_formatting";
         long id = EventFixture.createEvent(title, java.time.LocalDate.now(),
                 "<p>Programm mit <strong>Workshops</strong></p><ul><li>Prag</li></ul>");
@@ -64,7 +64,7 @@ public class EventDetailTest {
      * way back to the event list.
      */
     @Test
-    public void show_detail_non_existing() {
+    void show_detail_non_existing() {
         given()
                 .queryParam("slug", "non_existing_slug")
                 .when()
@@ -81,7 +81,7 @@ public class EventDetailTest {
      * text and location — and the address under which it can be passed on.
      */
     @Test
-    public void detail_presents_date_location_and_its_address() {
+    void detail_presents_date_location_and_its_address() {
         String title = "CLEANUP detail_presents_date_location";
         long id = EventFixture.createEvent(title, java.time.LocalDate.now().plusDays(5),
                 "3. - 9. August 2099", "Lissabon", "<p>Ein Sommerlager</p>");
@@ -105,7 +105,7 @@ public class EventDetailTest {
      */
     @Test
     @io.quarkus.test.security.TestSecurity(user = "admin", roles = {"admin"})
-    public void detail_offers_no_maintenance_controls_and_no_countdown() {
+    void detail_offers_no_maintenance_controls_and_no_countdown() {
         String title = "CLEANUP detail_without_admin_links";
         long id = EventFixture.createEvent(title, java.time.LocalDate.now().plusDays(5));
         String slug = ((Event) Event.findById(id)).slug;
@@ -124,7 +124,7 @@ public class EventDetailTest {
 
     /** BR-007: after the description the page offers the way to the working group. */
     @Test
-    public void detail_leads_to_the_working_group_after_the_description() {
+    void detail_leads_to_the_working_group_after_the_description() {
         long id = EventFixture.createEvent("CLEANUP detail_leads_to_working_group");
         String slug = ((Event) Event.findById(id)).slug;
 

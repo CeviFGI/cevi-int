@@ -34,7 +34,7 @@ of their own for the layers below unless a run names them (`/use-case-test UC-00
 
 No layer skill of the marketplace covers Quarkus, so every Skill and Test skill column is `–`:
 `/use-case-implement` and `/use-case-test` build and test each layer from the project's existing code and the
-conventions in `CLAUDE.md`. The project has no separate service layer: the Quarkus REST resource is the
+conventions in `../../AGENTS.md`. The project has no separate service layer: the Quarkus REST resource is the
 transaction boundary (`QuarkusTransaction`) and enforces the business rules, and the Panache entity holds the
 queries. The resource renders Qute templates on the server, so it is the UI layer, not an API for a separate
 client. UI tests are `@QuarkusTest` classes with REST Assured — in process, against the real SQLite database —

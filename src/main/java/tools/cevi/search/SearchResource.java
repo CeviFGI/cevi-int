@@ -29,6 +29,9 @@ public class SearchResource {
 
     @CheckedTemplate
     public static class Templates {
+        private Templates() {
+        }
+
         public static native TemplateInstance results(SearchTerm term, List<Hit> events, List<Hit> offers, int count);
         public static native TemplateInstance live(SearchTerm term, List<Hit> events, List<Hit> offers, int count);
     }

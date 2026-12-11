@@ -29,7 +29,7 @@ public class VoluntaryFormE2ETest extends PlaywrightTestBase {
      * Description, submits it and finds it in the Offer List.
      */
     @Test
-    public void admin_can_create_voluntary_service_with_rich_text_description() {
+    void admin_can_create_voluntary_service_with_rich_text_description() {
         loginAsAdmin();
 
         // Step 1: the Offer List offers adding an offer
@@ -60,7 +60,7 @@ public class VoluntaryFormE2ETest extends PlaywrightTestBase {
      * one specificity step away from silently losing, and nothing in the markup would show that.
      */
     @Test
-    public void the_editor_initialises_inside_the_restyled_container() {
+    void the_editor_initialises_inside_the_restyled_container() {
         loginAsAdmin();
 
         page.navigate(url("/volontariat/add"));

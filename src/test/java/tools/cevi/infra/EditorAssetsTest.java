@@ -32,7 +32,8 @@ class EditorAssetsTest {
             "/kontakt", "/datenschutzinformation", "/auth/login" };
 
     /** A script element, with its {@code src} when it has one. */
-    private static final Pattern SCRIPT_TAG = Pattern.compile("(?i)<script\\b(?:[^>]*\\ssrc=\"([^\"]*)\")?[^>]*>");
+    private static final Pattern SCRIPT_TAG = Pattern.compile("(?i)<script\\b([^>]*)>");
+    private static final Pattern SRC_ATTRIBUTE = Pattern.compile("\\ssrc=\"([^\"]*)\"");
 
     @Test
     void public_pages_do_not_reference_the_editor() {
@@ -63,7 +64,8 @@ class EditorAssetsTest {
 
             Matcher script = SCRIPT_TAG.matcher(body);
             while (script.find()) {
-                String src = script.group(1);
+                Matcher srcAttribute = SRC_ATTRIBUTE.matcher(script.group(1));
+                String src = srcAttribute.find() ? srcAttribute.group(1) : null;
                 assertTrue(src != null && src.startsWith("/") && !src.startsWith("//"),
                         path + " delivers a script that is inline or not self-hosted (C-021): " + script.group());
                 given().when().get(src).then().statusCode(HttpStatus.SC_OK);

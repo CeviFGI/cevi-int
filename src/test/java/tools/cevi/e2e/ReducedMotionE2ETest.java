@@ -5,6 +5,7 @@ import com.microsoft.playwright.options.ReducedMotion;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -104,7 +105,7 @@ public class ReducedMotionE2ETest extends PlaywrightTestBase {
                         .isVisible(),
                 "the drawer has to open without the animation that normally accompanies it");
 
-        assertTrue(page.locator(".site-nav__link[aria-current]").count() == 1,
+        assertEquals(1, page.locator(".site-nav__link[aria-current]").count(),
                 "the current page stays marked when nothing moves");
     }
 }

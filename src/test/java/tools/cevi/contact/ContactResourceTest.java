@@ -18,7 +18,6 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 
 import org.apache.http.HttpStatus;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -27,6 +26,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.cevi.fixture.Csrf;
+import tools.cevi.fixture.NativeSql;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -59,9 +59,6 @@ public class ContactResourceTest {
     @Inject
     MockMailbox mailbox;
 
-    @Inject
-    EntityManager entityManager;
-
     private final List<ExtLogRecord> records = new CopyOnWriteArrayList<>();
     private final Logger rootLog = Logger.getLogger("");
     private final Handler capture = new Handler() {
@@ -91,14 +88,14 @@ public class ContactResourceTest {
     void cleanup() {
         rootLog.removeHandler(capture);
         QuarkusTransaction.requiringNew().run(() -> {
-            entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc005_a2_insert").executeUpdate();
+            NativeSql.execute("DROP TRIGGER IF EXISTS uc005_a2_insert");
             ContactFormEntry.delete("message like ?1", PREFIX + "%");
         });
     }
 
     /** Main success scenario steps 1–2: the contact page opens without an account. */
     @Test
-    public void page_working() {
+    void page_working() {
         given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK);
     }
 
@@ -107,7 +104,7 @@ public class ContactResourceTest {
      * offers, ahead of the form.
      */
     @Test
-    public void the_page_presents_the_kinds_of_support() {
+    void the_page_presents_the_kinds_of_support() {
         given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .body(stringContainsInOrder("Womit wir helfen können", "<ul class=\"help-grid\">",
                         "<li>", "<form"));
@@ -118,7 +115,7 @@ public class ContactResourceTest {
      * to the configured address and confirmed.
      */
     @Test
-    public void form_saved() {
+    void form_saved() {
         Csrf.given().formParam("message", PREFIX + "main success scenario").formParam("spam", "50")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .body(containsString("Nachricht ist unterwegs"));
@@ -141,7 +138,7 @@ public class ContactResourceTest {
      * is ignored and the notification still goes to the one configured address only.
      */
     @Test
-    public void the_recipient_cannot_be_chosen_by_the_visitor() {
+    void the_recipient_cannot_be_chosen_by_the_visitor() {
         Csrf.given().formParam("message", PREFIX + "BR-003").formParam("spam", "50")
                 .formParam("to", "attacker@example.org")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK);
@@ -153,7 +150,7 @@ public class ContactResourceTest {
 
     /** A1, BR-001: a wrong answer is rejected at the spam field; nothing is recorded or sent. */
     @Test
-    public void form_fail_spam() {
+    void form_fail_spam() {
         Csrf.given().formParam("message", "my message").formParam("spam", "10")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .body(containsString("Bitte trage die Zahl 50 ein."))
@@ -170,7 +167,7 @@ public class ContactResourceTest {
      * nothing was sent. Nothing is recorded or sent (failure postcondition).
      */
     @Test
-    public void an_empty_spam_answer_is_rejected() {
+    void an_empty_spam_answer_is_rejected() {
         String message = PREFIX + "A1 empty answer";
         long before = ContactFormEntry.count();
 
@@ -189,7 +186,7 @@ public class ContactResourceTest {
 
     /** A1, BR-001: without any spam answer in the submission, the message is not accepted either. */
     @Test
-    public void a_missing_spam_answer_is_rejected() {
+    void a_missing_spam_answer_is_rejected() {
         long before = ContactFormEntry.count();
 
         String html = Csrf.given().formParam("message", PREFIX + "A1 no answer")
@@ -206,7 +203,7 @@ public class ContactResourceTest {
      * stored or forwarded, but the answer looks exactly like a successful one.
      */
     @Test
-    public void form_discarded_when_honeypot_filled() {
+    void form_discarded_when_honeypot_filled() {
         long before = ContactFormEntry.count();
 
         Csrf.given().formParam("message", "spam message").formParam("spam", "50")
@@ -223,7 +220,7 @@ public class ContactResourceTest {
      * one, so an automated sender cannot tell the two apart.
      */
     @Test
-    public void the_discarded_answer_equals_the_accepted_one() {
+    void the_discarded_answer_equals_the_accepted_one() {
         String accepted = Csrf.given().formParam("message", PREFIX + "A5 accepted").formParam("spam", "50")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .extract().asString();
@@ -240,7 +237,7 @@ public class ContactResourceTest {
      * database.
      */
     @Test
-    public void form_rejects_message_over_the_length_limit() {
+    void form_rejects_message_over_the_length_limit() {
         long before = ContactFormEntry.count();
 
         Csrf.given().formParam("message", "x".repeat(ContactFormEntry.MAX_MESSAGE_LENGTH + 1))
@@ -258,7 +255,7 @@ public class ContactResourceTest {
      * is marked, and the fault at that field names the limit that was exceeded.
      */
     @Test
-    public void a_too_long_message_is_named_at_its_field() {
+    void a_too_long_message_is_named_at_its_field() {
         String message = PREFIX + "x".repeat(5000);
 
         String html = Csrf.given().formParam("message", message).formParam("spam", "50")
@@ -272,7 +269,7 @@ public class ContactResourceTest {
 
     /** BR-006: a message of exactly 5000 characters is still accepted. */
     @Test
-    public void a_message_of_exactly_the_limit_is_accepted() {
+    void a_message_of_exactly_the_limit_is_accepted() {
         String message = PREFIX + "x".repeat(5000 - PREFIX.length());
 
         Csrf.given().formParam("message", message).formParam("spam", "50")
@@ -285,7 +282,7 @@ public class ContactResourceTest {
 
     /** A4: an empty message is rejected; nothing is recorded or sent. */
     @Test
-    public void form_rejects_empty_message() {
+    void form_rejects_empty_message() {
         long before = ContactFormEntry.count();
 
         Csrf.given().formParam("message", "   ").formParam("spam", "50")
@@ -301,7 +298,7 @@ public class ContactResourceTest {
      * is marked, and the summary on top leads to it.
      */
     @Test
-    public void an_empty_message_is_named_at_its_field() {
+    void an_empty_message_is_named_at_its_field() {
         String html = Csrf.given().formParam("message", "").formParam("spam", "50")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .extract().asString();
@@ -316,7 +313,7 @@ public class ContactResourceTest {
      * group is still notified, and the visitor sees the confirmation.
      */
     @Test
-    public void a_message_that_cannot_be_recorded_still_reaches_the_working_group() {
+    void a_message_that_cannot_be_recorded_still_reaches_the_working_group() {
         String message = PREFIX + "A2 cannot be stored " + UUID.randomUUID();
         refuseToStore(message);
 
@@ -335,7 +332,7 @@ public class ContactResourceTest {
      * but never its contents.
      */
     @Test
-    public void the_message_contents_stay_out_of_the_operating_records() {
+    void the_message_contents_stay_out_of_the_operating_records() {
         String message = PREFIX + "BR-007 " + UUID.randomUUID();
 
         Csrf.given().formParam("message", message).formParam("spam", "50")
@@ -348,7 +345,7 @@ public class ContactResourceTest {
 
     /** BR-007, A2: also when the message cannot be stored, its contents are not logged. */
     @Test
-    public void the_message_contents_stay_out_of_the_records_when_storing_fails() {
+    void the_message_contents_stay_out_of_the_records_when_storing_fails() {
         String message = PREFIX + "BR-007 A2 " + UUID.randomUUID();
         refuseToStore(message);
 
@@ -363,7 +360,7 @@ public class ContactResourceTest {
      * it carries no input, so no sender name, e-mail address or phone number is requested.
      */
     @Test
-    public void no_sender_data_is_requested() {
+    void no_sender_data_is_requested() {
         String html = given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .extract().asString();
         String form = contactForm(html);
@@ -382,7 +379,7 @@ public class ContactResourceTest {
      * asked for, and that a way to be reached belongs into the message.
      */
     @Test
-    public void the_form_explains_why_no_sender_details_are_asked() {
+    void the_form_explains_why_no_sender_details_are_asked() {
         String html = given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .extract().asString();
 
@@ -395,7 +392,7 @@ public class ContactResourceTest {
      * reader reads it with the field.
      */
     @Test
-    public void every_input_carries_an_explanation() {
+    void every_input_carries_an_explanation() {
         String html = given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .extract().asString();
 
@@ -413,7 +410,7 @@ public class ContactResourceTest {
      * it, and a screen reader announces nothing at all for a control without one (WCAG 1.3.1).
      */
     @Test
-    public void every_control_carries_a_visible_label() {
+    void every_control_carries_a_visible_label() {
         String body = given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .extract().body().asString();
 
@@ -430,7 +427,7 @@ public class ContactResourceTest {
      * the markup and out of sight — off-screen, never display:none, or a bot stops filling it.
      */
     @Test
-    public void the_honeypot_stays_in_the_markup_and_out_of_sight() {
+    void the_honeypot_stays_in_the_markup_and_out_of_sight() {
         given().when().get(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .body(containsString("class=\"honeypot\""))
                 .body(containsString("name=\"website\""))
@@ -439,7 +436,7 @@ public class ContactResourceTest {
 
     /** A1, BR-008: a rejected field is marked as such, or the message reaches the eye but not the ear. */
     @Test
-    public void a_rejected_field_is_marked_at_the_control() {
+    void a_rejected_field_is_marked_at_the_control() {
         Csrf.given().formParam("message", "my message").formParam("spam", "10")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .body(containsString("aria-invalid=\"true\""))
@@ -448,7 +445,7 @@ public class ContactResourceTest {
 
     /** A1: a rejected submission gives the typed text back rather than asking for it again. */
     @Test
-    public void a_rejected_submission_keeps_the_written_message() {
+    void a_rejected_submission_keeps_the_written_message() {
         Csrf.given().formParam("message", "Ich moechte an ein Lager").formParam("spam", "10")
                 .when().post(contactEndpoint).then().statusCode(HttpStatus.SC_OK)
                 .body(containsString("Ich moechte an ein Lager"));
@@ -456,7 +453,7 @@ public class ContactResourceTest {
 
     /** Without a CSRF token the submission is refused before it reaches the endpoint (NFR-011). */
     @Test
-    public void form_without_csrf_token_is_rejected() {
+    void form_without_csrf_token_is_rejected() {
         long before = ContactFormEntry.count();
 
         Csrf.givenWithoutToken().formParam("message", "my message").formParam("spam", "50")
@@ -468,9 +465,9 @@ public class ContactResourceTest {
 
     /** A2: the store refuses exactly this message, the way a full or broken database would. */
     private void refuseToStore(String message) {
-        QuarkusTransaction.requiringNew().run(() -> entityManager.createNativeQuery(
+        QuarkusTransaction.requiringNew().run(() -> NativeSql.execute(
                 "CREATE TRIGGER uc005_a2_insert BEFORE INSERT ON contact_form_entries WHEN NEW.message = '"
-                        + message + "' BEGIN SELECT RAISE(ABORT, 'UC-005 A2 test'); END").executeUpdate());
+                        + message + "' BEGIN SELECT RAISE(ABORT, 'UC-005 A2 test'); END"));
     }
 
     /** The contact form alone — the header carries the site search form on every page. */

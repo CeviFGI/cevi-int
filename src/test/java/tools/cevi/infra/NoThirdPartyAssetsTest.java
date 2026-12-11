@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -57,7 +58,7 @@ class NoThirdPartyAssetsTest {
 
         Matcher matcher = FETCHED_BY_THE_BROWSER.matcher(fetch(path));
         while (matcher.find()) {
-            String url = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+            String url = Objects.requireNonNullElse(matcher.group(1), matcher.group(2));
             if (reachesAnotherHost(url)) {
                 external.add(url);
             }

@@ -25,7 +25,7 @@ public class SiteInformationE2ETest extends PlaywrightTestBase {
      * data protection information, then the working group, from the navigation.
      */
     @Test
-    public void the_visitor_reaches_both_information_pages_from_the_navigation() {
+    void the_visitor_reaches_both_information_pages_from_the_navigation() {
         page.setViewportSize(DESKTOP_WIDTH, 800);
         page.navigate(url("/anlaesse"));
 
@@ -49,7 +49,7 @@ public class SiteInformationE2ETest extends PlaywrightTestBase {
      * visitor jumps to one channel from the index and can collapse it and open it again.
      */
     @Test
-    public void a_channel_group_is_open_on_arrival_and_collapsible() {
+    void a_channel_group_is_open_on_arrival_and_collapsible() {
         page.setViewportSize(PHONE_WIDTH, 667);
         page.navigate(url("/fgi"));
 
@@ -69,7 +69,7 @@ public class SiteInformationE2ETest extends PlaywrightTestBase {
 
     /** A2: an unknown address shows a page that says so, and its button leads back to the site. */
     @Test
-    public void an_unknown_address_offers_the_way_back() {
+    void an_unknown_address_offers_the_way_back() {
         page.navigate(url("/gibt-es-nicht"));
 
         assertThat(page.getByRole(AriaRole.HEADING,

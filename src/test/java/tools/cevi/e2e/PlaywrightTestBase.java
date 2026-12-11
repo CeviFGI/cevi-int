@@ -136,7 +136,7 @@ public abstract class PlaywrightTestBase {
             if (tracePath instanceof Path path) {
                 try {
                     Files.deleteIfExists(path);
-                } catch (IOException ignored) {
+                } catch (IOException _) {
                     // best-effort cleanup only
                 }
             }

@@ -20,7 +20,7 @@ public class NotFoundExceptionMapperTest {
      * text — which is what the error page looked like to every visitor who mistyped an address.
      */
     @Test
-    public void the_error_page_is_served_as_a_page() {
+    void the_error_page_is_served_as_a_page() {
         given().when().get("/non_existing_page").then()
                 .statusCode(HttpStatus.SC_NOT_FOUND)
                 .contentType(containsString("text/html"));

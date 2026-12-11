@@ -31,7 +31,7 @@ public class EventFormE2ETest extends PlaywrightTestBase {
      * event in the list, change it and see the change in the list, then remove it after confirming.
      */
     @Test
-    public void admin_adds_changes_and_removes_an_event() {
+    void admin_adds_changes_and_removes_an_event() {
         loginAsAdmin();
 
         // Steps 1-2: the form starts empty with today's date as the display date

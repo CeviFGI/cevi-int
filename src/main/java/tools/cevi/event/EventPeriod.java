@@ -68,7 +68,7 @@ public record EventPeriod(LocalDate firstDay, LocalDate lastDay, Set<ValidationM
         }
         try {
             return LocalDate.parse(value.trim());
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException _) {
             violations.add(ValidationMessage.of(field, UNREADABLE));
             return null;
         }

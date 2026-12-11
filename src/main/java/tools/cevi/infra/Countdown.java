@@ -1,6 +1,7 @@
 package tools.cevi.infra;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 /**
@@ -23,7 +24,7 @@ public final class Countdown {
     }
 
     public static String text(LocalDate displayDate) {
-        return text(displayDate, LocalDate.now());
+        return text(displayDate, LocalDate.now(ZoneId.systemDefault()));
     }
 
     /**
@@ -57,7 +58,7 @@ public final class Countdown {
     }
 
     public static boolean isUrgent(LocalDate displayDate) {
-        return isUrgent(displayDate, LocalDate.now());
+        return isUrgent(displayDate, LocalDate.now(ZoneId.systemDefault()));
     }
 
     /** @return whether the remaining time should be pointed out rather than merely stated */

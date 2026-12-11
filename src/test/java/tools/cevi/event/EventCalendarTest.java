@@ -6,6 +6,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import tools.cevi.fixture.EventFixture;
+import tools.cevi.fixture.NativeSql;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -64,16 +65,13 @@ class EventCalendarTest {
     }
 
     /** The number of rows in every table of the database, by table name. */
-    @SuppressWarnings("unchecked")
     private static Map<String, Long> rowsPerTable() {
         return QuarkusTransaction.requiringNew().call(() -> {
-            var em = Event.getEntityManager();
-            List<String> tables = em.createNativeQuery(
-                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").getResultList();
+            List<String> tables = NativeSql.strings(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
             Map<String, Long> rows = new TreeMap<>();
             for (String table : tables) {
-                Number count = (Number) em.createNativeQuery("SELECT COUNT(*) FROM \"" + table + "\"").getSingleResult();
-                rows.put(table, count.longValue());
+                rows.put(table, NativeSql.number("SELECT COUNT(*) FROM \"" + table + "\""));
             }
             return rows;
         });

@@ -1,6 +1,7 @@
 package tools.cevi.infra;
 
 import io.quarkus.logging.Log;
+import io.quarkus.qute.Location;
 import io.quarkus.qute.Template;
 import java.util.UUID;
 import jakarta.inject.Inject;
@@ -14,8 +15,12 @@ import jakarta.ws.rs.ext.Provider;
 
 @Provider
 public class AppExceptionMapper implements ExceptionMapper<Exception> {
+    private final Template error500;
+
     @Inject
-    Template error500;
+    public AppExceptionMapper(@Location("error500") Template error500) {
+        this.error500 = error500;
+    }
 
     @Context
     private UriInfo uriInfo;

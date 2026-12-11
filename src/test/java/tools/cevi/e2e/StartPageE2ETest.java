@@ -24,7 +24,7 @@ public class StartPageE2ETest extends PlaywrightTestBase {
 
     /** Main success scenario step 2, BR-001: the platform says what it is within the first screen of a phone. */
     @Test
-    public void the_hero_says_what_the_site_is_without_scrolling() {
+    void the_hero_says_what_the_site_is_without_scrolling() {
         page.setViewportSize(PHONE_WIDTH, PHONE_HEIGHT);
         page.navigate(url("/"));
 
@@ -39,7 +39,7 @@ public class StartPageE2ETest extends PlaywrightTestBase {
 
     /** Main success scenario steps 3-4, BR-002: each extract names the way to its complete list. */
     @Test
-    public void both_teasers_lead_to_the_complete_list() {
+    void both_teasers_lead_to_the_complete_list() {
         page.setViewportSize(PHONE_WIDTH, PHONE_HEIGHT);
         page.navigate(url("/"));
 

@@ -1,6 +1,7 @@
 package tools.cevi.infra;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
+import jakarta.transaction.Status;
 
 /**
  * Helpers around the explicit {@link QuarkusTransaction} demarcation the resources use.
@@ -17,7 +18,7 @@ public final class Transactions {
      * (UC-005 A2, UC-002 A6).
      */
     public static void rollbackIfActive() {
-        if (QuarkusTransaction.isActive()) {
+        if (QuarkusTransaction.getStatus() != Status.STATUS_NO_TRANSACTION) {
             QuarkusTransaction.rollback();
         }
     }

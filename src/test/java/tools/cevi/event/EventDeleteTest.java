@@ -6,11 +6,10 @@ import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import org.apache.http.HttpStatus;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tools.cevi.fixture.Csrf;
+import tools.cevi.fixture.NativeSql;
 import tools.cevi.fixture.EventFixture;
 
 import java.net.URL;
@@ -29,13 +28,10 @@ import static org.hamcrest.core.StringContains.containsString;
 public class EventDeleteTest{
     private static final String FAILING_TITLE = "CLEANUP A8 cannot be removed";
 
-    @Inject
-    EntityManager entityManager;
-
     @AfterEach
     void dropFailureTrigger() {
         QuarkusTransaction.requiringNew().run(() ->
-                entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc002_a8_delete").executeUpdate());
+                NativeSql.execute("DROP TRIGGER IF EXISTS uc002_a8_delete"));
     }
 
     @TestHTTPEndpoint(EventResource.class)
@@ -44,7 +40,7 @@ public class EventDeleteTest{
 
     /** BR-001, Pre-1: a visitor who is not signed in is sent to the sign-in page instead. */
     @Test
-    public void login_when_delete_anonymous() {
+    void login_when_delete_anonymous() {
         long firstId = ((Event) Event.listAll().stream().findFirst().orElseThrow()).id;
 
         given()
@@ -60,7 +56,7 @@ public class EventDeleteTest{
 
     /** BR-001, Pre-1 (NFR-006): confirming a removal without a session leads to the sign-in page; the event stays. */
     @Test
-    public void confirm_delete_without_administrator_role_is_refused() {
+    void confirm_delete_without_administrator_role_is_refused() {
         long id = EventFixture.createEvent("CLEANUP confirm_delete_without_administrator_role");
 
         Csrf.given()
@@ -78,7 +74,7 @@ public class EventDeleteTest{
     /** BR-001, Pre-2 (NFR-006): a signed-in user without the administrator role cannot remove an event. */
     @Test
     @TestSecurity(user = "visitor", roles = {"user"})
-    public void confirm_delete_as_non_administrator_is_forbidden() {
+    void confirm_delete_as_non_administrator_is_forbidden() {
         long id = EventFixture.createEvent("CLEANUP confirm_delete_as_non_administrator");
 
         Csrf.given()
@@ -94,7 +90,7 @@ public class EventDeleteTest{
     /** A3 step 1, BR-007: the administrator is asked to confirm the removal first. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void delete_form() {
+    void delete_form() {
         long firstId = ((Event) Event.listAll().stream().findFirst().orElseThrow()).id;
 
         given()
@@ -109,7 +105,7 @@ public class EventDeleteTest{
     /** A4, BR-007: opening the confirmation page and leaving it without confirming removes nothing. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void delete_form_left_without_confirming_keeps_the_event() {
+    void delete_form_left_without_confirming_keeps_the_event() {
         long id = EventFixture.createEvent("CLEANUP delete_form_left_without_confirming");
 
         given().queryParam("id", id).when().get(deleteEndpoint).then().statusCode(HttpStatus.SC_OK);
@@ -121,7 +117,7 @@ public class EventDeleteTest{
     /** A5: the confirmation page of an event that no longer exists says so. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void delete_form_non_existing() {
+    void delete_form_non_existing() {
         long eventCount = Event.count();
 
         given()
@@ -138,7 +134,7 @@ public class EventDeleteTest{
     /** A3 steps 2 to 4: the confirmed removal removes the event and returns to the event list. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void confirm_delete() {
+    void confirm_delete() {
         String title = "CLEANUP confirm_delete";
 
         long id = EventFixture.createEvent(title);
@@ -160,7 +156,7 @@ public class EventDeleteTest{
     /** A5: confirming the removal of an event that no longer exists says so and removes nothing. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void confirm_delete_non_existing() {
+    void confirm_delete_non_existing() {
         long eventCount = Event.count();
 
         Csrf.given()
@@ -180,7 +176,7 @@ public class EventDeleteTest{
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void get_with_confirmed_parameter_does_not_delete() {
+    void get_with_confirmed_parameter_does_not_delete() {
         String title = "CLEANUP get_with_confirmed_parameter_does_not_delete";
 
         long id = EventFixture.createEvent(title);
@@ -201,7 +197,7 @@ public class EventDeleteTest{
     /** A7, BR-009: without a CSRF token the removal is refused before it reaches the endpoint (NFR-011). */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void confirm_delete_without_csrf_token_is_rejected() {
+    void confirm_delete_without_csrf_token_is_rejected() {
         String title = "CLEANUP confirm_delete_without_csrf_token_is_rejected";
 
         long id = EventFixture.createEvent(title);
@@ -223,7 +219,7 @@ public class EventDeleteTest{
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void confirm_delete_with_token_of_another_browser_is_rejected() {
+    void confirm_delete_with_token_of_another_browser_is_rejected() {
         long id = EventFixture.createEvent("CLEANUP confirm_delete_with_token_of_another_browser");
         long eventCount = Event.count();
 
@@ -249,11 +245,11 @@ public class EventDeleteTest{
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void removal_that_cannot_be_completed_keeps_the_event() {
+    void removal_that_cannot_be_completed_keeps_the_event() {
         long id = EventFixture.createEvent(FAILING_TITLE);
-        QuarkusTransaction.requiringNew().run(() -> entityManager.createNativeQuery(
+        QuarkusTransaction.requiringNew().run(() -> NativeSql.execute(
                 "CREATE TRIGGER uc002_a8_delete BEFORE DELETE ON events WHEN OLD.title = '"
-                        + FAILING_TITLE + "' BEGIN SELECT RAISE(ABORT, 'UC-002 A8 test'); END").executeUpdate());
+                        + FAILING_TITLE + "' BEGIN SELECT RAISE(ABORT, 'UC-002 A8 test'); END"));
 
         String html = Csrf.given()
                 .formParam("id", id)

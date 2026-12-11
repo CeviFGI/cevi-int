@@ -4,7 +4,6 @@ import io.quarkus.logging.Log;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.callback.QuarkusTestAfterEachCallback;
 import io.quarkus.test.junit.callback.QuarkusTestMethodContext;
-import io.restassured.http.ContentType;
 import org.apache.http.HttpStatus;
 import tools.cevi.event.Event;
 import tools.cevi.infra.Slug;
@@ -14,7 +13,6 @@ import java.time.LocalDate;
 import java.util.LinkedList;
 import java.util.List;
 
-import static io.restassured.RestAssured.given;
 
 public class EventFixture implements QuarkusTestAfterEachCallback {
     private static final List<Integer> createdEvents = new LinkedList<>();

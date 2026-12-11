@@ -1,6 +1,7 @@
 package tools.cevi.infra;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
+import jakarta.transaction.Status;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +31,6 @@ class TransactionsTest {
 
         Transactions.rollbackIfActive();
 
-        assertThat(QuarkusTransaction.isActive(), is(false));
+        assertThat(QuarkusTransaction.getStatus(), is(Status.STATUS_NO_TRANSACTION));
     }
 }

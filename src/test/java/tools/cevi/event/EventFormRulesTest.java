@@ -6,8 +6,6 @@ import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.specification.RequestSpecification;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.cevi.fixture.Csrf;
+import tools.cevi.fixture.NativeSql;
 import tools.cevi.fixture.EventFixture;
 
 import java.net.URL;
@@ -46,14 +45,11 @@ class EventFormRulesTest {
     @TestHTTPResource("add")
     URL addEndpoint;
 
-    @Inject
-    EntityManager entityManager;
-
     @AfterEach
     void dropFailureTriggers() {
         QuarkusTransaction.requiringNew().run(() -> {
-            entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc002_a6_insert").executeUpdate();
-            entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc002_a6_update").executeUpdate();
+            NativeSql.execute("DROP TRIGGER IF EXISTS uc002_a6_insert");
+            NativeSql.execute("DROP TRIGGER IF EXISTS uc002_a6_update");
         });
     }
 
@@ -373,9 +369,9 @@ class EventFormRulesTest {
     }
 
     private void createFailureTrigger(String name, String operation, String title) {
-        QuarkusTransaction.requiringNew().run(() -> entityManager.createNativeQuery(
+        QuarkusTransaction.requiringNew().run(() -> NativeSql.execute(
                 "CREATE TRIGGER " + name + " BEFORE " + operation + " ON events WHEN NEW.title = '"
-                        + title + "' BEGIN SELECT RAISE(ABORT, 'UC-002 A6 test'); END").executeUpdate());
+                        + title + "' BEGIN SELECT RAISE(ABORT, 'UC-002 A6 test'); END"));
     }
 
     private static Map<String, String> validEntry(String title) {

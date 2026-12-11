@@ -29,7 +29,7 @@ public class VoluntaryBrowseE2ETest extends PlaywrightTestBase {
      * which opens in a page of its own.
      */
     @Test
-    public void visitor_reads_the_offer_and_reaches_the_organisation_separately() {
+    void visitor_reads_the_offer_and_reaches_the_organisation_separately() {
         String organization = "CLEANUP UC-003 e2e";
         String tail = "SCHLUSSDESANGEBOTS";
         long id = VoluntaryFixture.createVoluntaryService(organization,

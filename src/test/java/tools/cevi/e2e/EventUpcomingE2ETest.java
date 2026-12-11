@@ -32,7 +32,7 @@ public class EventUpcomingE2ETest extends PlaywrightTestBase {
 
     /** Main success scenario step 1: the list opens in the browser without a script error. */
     @Test
-    public void upcoming_events_page_renders_without_console_errors() {
+    void upcoming_events_page_renders_without_console_errors() {
         List<String> consoleErrors = new ArrayList<>();
         page.onConsoleMessage(message -> {
             if ("error".equals(message.type())) {
@@ -52,7 +52,7 @@ public class EventUpcomingE2ETest extends PlaywrightTestBase {
      * page, where its address is ready to be passed on.
      */
     @Test
-    public void visitor_compares_the_events_and_reads_the_chosen_one() {
+    void visitor_compares_the_events_and_reads_the_chosen_one() {
         String title = "CLEANUP e2e browse";
         String tail = "SCHLUSSDESTEXTES";
         long id = EventFixture.createEvent(title, LocalDate.now().plusDays(7),

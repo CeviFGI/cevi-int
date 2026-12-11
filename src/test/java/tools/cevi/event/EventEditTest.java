@@ -5,7 +5,6 @@ import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
-import io.restassured.http.ContentType;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import tools.cevi.fixture.Csrf;
@@ -43,7 +42,7 @@ public class EventEditTest {
      * form, both when opening it and when submitting it.
      */
     @Test
-    public void login_when_edit_anonymous() {
+    void login_when_edit_anonymous() {
         long firstId = ((Event) Event.listAll().stream().findFirst().orElseThrow()).id;
 
         // try to show form
@@ -77,7 +76,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_form_when_logged_in() {
+    void edit_form_when_logged_in() {
         long firstId = ((Event) Event.listAll().stream().findFirst().orElseThrow()).id;
 
         given()
@@ -92,7 +91,7 @@ public class EventEditTest {
     /** A5: the edit page of an event that no longer exists says so. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_form_non_existing() {
+    void edit_form_non_existing() {
         given()
                 .queryParam("id", 10000000)
                 .when()
@@ -107,7 +106,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_empty_slug() {
+    void edit_empty_slug() {
         String title = "CLEANUP edit_empty_slug";
         String titleedited = title + " edited";
         long id = EventFixture.createEvent(title);
@@ -138,7 +137,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_empty_slug_other_event_with_same_title() {
+    void edit_empty_slug_other_event_with_same_title() {
         String title = "CLEANUP edit_empty_slug";
         String titleedited = title + " edited";
         long id = EventFixture.createEvent(title);
@@ -170,7 +169,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_change_title_keep_slug() {
+    void edit_change_title_keep_slug() {
         String title = "CLEANUP edit_change_title_keep_slug";
         long id = EventFixture.createEvent(title);
         String slug = ((Event) Event.findById(id)).slug;
@@ -201,7 +200,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_changed_slug_retires_the_previous_address() {
+    void edit_changed_slug_retires_the_previous_address() {
         String title = "CLEANUP UC-002 edit_changed_slug";
         long id = EventFixture.createEvent(title);
         String oldSlug = ((Event) Event.findById(id)).slug;
@@ -233,7 +232,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_slug_same_as_other_event() {
+    void edit_slug_same_as_other_event() {
         String title = "CLEANUP edit_empty_slug_other_event_with_same_title";
         String titleOther = "CLEANUP edit_empty_slug_other_event_with_same_title Other";
         long id = EventFixture.createEvent(title);
@@ -259,7 +258,7 @@ public class EventEditTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_submit_for_removed_event() {
+    void edit_submit_for_removed_event() {
         long id = EventFixture.createEvent("CLEANUP edit_submit_for_removed_event");
         QuarkusTransaction.requiringNew().run(() -> Event.deleteById((int) id));
         long eventCount = Event.count();

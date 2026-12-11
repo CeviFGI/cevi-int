@@ -19,13 +19,20 @@ import java.net.URI;
 public class AuthResource {
     @CheckedTemplate
     public static class Templates {
+        private Templates() {
+        }
+
         public static native TemplateInstance login();
         public static native TemplateInstance error();
         public static native TemplateInstance loggedOut();
     }
 
+    private final SecurityIdentity identity;
+
     @Inject
-    SecurityIdentity identity;
+    public AuthResource(SecurityIdentity identity) {
+        this.identity = identity;
+    }
 
     // UC-006 BR-010: the general administration entry leads to sign-in or, when signed in, home
     @GET

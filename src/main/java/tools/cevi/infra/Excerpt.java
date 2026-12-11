@@ -21,7 +21,7 @@ public final class Excerpt {
      * while removing inline tags with a space would break "wor<b>d</b>" into "wor d".
      */
     private static final Pattern BLOCK_TAG = Pattern.compile(
-            "(?i)</?(p|div|br|hr|li|ul|ol|tr|td|th|table|thead|tbody|tfoot|caption|h[1-6]|blockquote|pre)\\b[^>]*>");
+            "(?i)</?(?:p|div|br|hr|li|[ou]l|t[rdh]|table|t(?:head|body|foot)|caption|h[1-6]|blockquote|pre)\\b[^>]*>");
 
     private static final Pattern ANY_TAG = Pattern.compile("<[^>]*>");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");

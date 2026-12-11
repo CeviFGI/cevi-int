@@ -11,14 +11,14 @@ import static org.hamcrest.Matchers.equalTo;
 public class SlugTest {
     /** UC-002 BR-005, UC-004 BR-007: lowercase Latin letters, digits and single hyphens. */
     @Test
-    public void slug_with_umlaute() {
+    void slug_with_umlaute() {
         Slug slug = Slug.of("Jugendreise \"Journey for Justice\" - mit Umlaut ä und Satzzeichen !");
         assertThat(slug.toString(), equalTo("jugendreise-journey-for-justice-mit-umlaut-a-und-satzzeichen"));
     }
 
     /** UC-002 BR-005, UC-004 BR-007: a free name is taken as derived, a taken one gets a counter until it is free. */
     @Test
-    public void unique_appends_a_counter_until_the_name_is_free() {
+    void unique_appends_a_counter_until_the_name_is_free() {
         Set<String> taken = Set.of("horyzon-genf", "horyzon-genf0");
         assertThat(Slug.unique("Horyzon Genf", name -> false), equalTo("horyzon-genf"));
         assertThat(Slug.unique("Horyzon Genf", taken::contains), equalTo("horyzon-genf1"));
@@ -26,7 +26,7 @@ public class SlugTest {
 
     /** UC-002 BR-006, UC-004 BR-007: cut to 252 characters, so that a counter still fits into 255. */
     @Test
-    public void unique_cuts_the_derived_name_to_252_characters() {
+    void unique_cuts_the_derived_name_to_252_characters() {
         String derived = Slug.unique("a".repeat(300), name -> false);
         assertThat(derived.length(), equalTo(252));
         String base = "a".repeat(252);

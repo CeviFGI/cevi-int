@@ -4,7 +4,6 @@ import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
-import io.restassured.http.ContentType;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import tools.cevi.fixture.Csrf;
@@ -44,7 +43,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_with_past_display_date_is_stored_but_not_listed() {
+    void add_with_past_display_date_is_stored_but_not_listed() {
         String title = "CLEANUP UC-002 add_with_past_display_date";
         long eventCount = Event.count();
 
@@ -66,7 +65,7 @@ public class EventAddTest {
      * both when opening it and when submitting it.
      */
     @Test
-    public void login_form_when_add_anonymous() {
+    void login_form_when_add_anonymous() {
         // try to show form
         given()
                 .redirects()
@@ -94,7 +93,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_form_when_logged_in() {
+    void add_form_when_logged_in() {
         given()
                 .when()
                 .get(addEndpoint)
@@ -109,7 +108,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_with_empty_slug() {
+    void add_with_empty_slug() {
         long eventCount = Event.count();
         String title = "CLEANUP add_with_empty_slug";
 
@@ -127,7 +126,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_with_slug() {
+    void add_with_slug() {
         long eventCount = Event.count();
         String title = "CLEANUP add_with_slug";
 
@@ -145,7 +144,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_with_slug_other_event_same_slug() {
+    void add_with_slug_other_event_same_slug() {
         long eventCount = Event.count();
         String title = "CLEANUP add_with_slug";
 
@@ -176,7 +175,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_with_too_long_title() {
+    void add_with_too_long_title() {
         long eventCount = Event.count();
 
         Csrf.given()
@@ -200,7 +199,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_twice_with_same_title() {
+    void add_twice_with_same_title() {
         long eventCount = Event.count();
         String title = "CLEANUP add_twice_with_same_title";
 
@@ -223,7 +222,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_three_times_with_same_title() {
+    void add_three_times_with_same_title() {
         String title = "CLEANUP add_three_times_with_same_title";
 
         EventFixture.createEventWithRest(eventEndpoint, title, "");
@@ -244,7 +243,7 @@ public class EventAddTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_twice_with_longest_title() {
+    void add_twice_with_longest_title() {
         String title = "CLEANUP " + "a".repeat(247);
         String derived = ("cleanup-" + "a".repeat(247)).substring(0, 252);
 

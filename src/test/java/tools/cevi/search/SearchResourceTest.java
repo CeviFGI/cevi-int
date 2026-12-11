@@ -173,10 +173,10 @@ class SearchResourceTest {
         assertThat(events, containsString("3. bis 9. August"));
         assertThat(events, containsString("Accra"));
         assertThat(events, containsString("Bauen und lernen in Ghana."));
-        String offers = offerGroup(body);
-        assertThat(titles(offers), is(List.of(offer.organization)));
-        assertThat(offers, containsString("Lima"));
-        assertThat(offers, containsString("Ein Jahr in Peru."));
+        String offerHtml = offerGroup(body);
+        assertThat(titles(offerHtml), is(List.of(offer.organization)));
+        assertThat(offerHtml, containsString("Lima"));
+        assertThat(offerHtml, containsString("Ein Jahr in Peru."));
     }
 
     /** Main success scenario, step 5: an event leads to its Event Page. */

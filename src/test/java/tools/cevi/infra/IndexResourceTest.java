@@ -50,7 +50,7 @@ public class IndexResourceTest {
      * 2026-08-25 (FR-034) this asserted the 303 to /anlaesse.
      */
     @Test
-    public void index_is_a_page_of_its_own() {
+    void index_is_a_page_of_its_own() {
         String body = given().redirects().follow(false)
                 .when().get(indexEndpoint).then()
                 .statusCode(HttpStatus.SC_OK)
@@ -66,7 +66,7 @@ public class IndexResourceTest {
      * link shared before the change still works.
      */
     @Test
-    public void the_complete_lists_stay_reachable_under_their_own_addresses() {
+    void the_complete_lists_stay_reachable_under_their_own_addresses() {
         given().when().get("/anlaesse").then().statusCode(HttpStatus.SC_OK)
                 .body(containsString("Anlässe"));
         given().when().get("/volontariat").then().statusCode(HttpStatus.SC_OK)
@@ -83,7 +83,7 @@ public class IndexResourceTest {
      * branch under test is exactly "the database holds nothing".
      */
     @Test
-    public void an_empty_database_renders_the_empty_state_rather_than_an_empty_grid() {
+    void an_empty_database_renders_the_empty_state_rather_than_an_empty_grid() {
         List<Event> events = Event.listAll();
         List<VoluntaryService> services = VoluntaryService.listAll();
         try {
@@ -120,7 +120,7 @@ public class IndexResourceTest {
 
     /** Main success scenario step 2: the first screen says what the platform is and who runs it. */
     @Test
-    public void the_start_page_says_who_runs_the_platform() {
+    void the_start_page_says_who_runs_the_platform() {
         String body = fetch(indexEndpoint);
 
         assertThat(body, containsString("<h1 class=\"hero__title\">Raus aus der Schweiz.<br>Rein in die Welt.</h1>"));
@@ -133,7 +133,7 @@ public class IndexResourceTest {
      * link {@code /kontakt} on every page.
      */
     @Test
-    public void the_start_page_offers_the_way_to_the_working_group() {
+    void the_start_page_offers_the_way_to_the_working_group() {
         String body = fetch(indexEndpoint);
 
         int teaser = body.indexOf("Du weisst noch nicht, was passt?");
@@ -146,7 +146,7 @@ public class IndexResourceTest {
      * its Event Page; an event whose display date has passed does not appear.
      */
     @Test
-    public void an_upcoming_event_in_the_extract_leads_to_its_event_page() {
+    void an_upcoming_event_in_the_extract_leads_to_its_event_page() {
         String upcoming = "CLEANUP UC-008 upcoming";
         String past = "CLEANUP UC-008 past";
         long id = EventFixture.createEvent(upcoming, LocalDate.now());
@@ -169,7 +169,7 @@ public class IndexResourceTest {
      * link to the Organisation.
      */
     @Test
-    public void an_offer_in_the_extract_does_not_link_to_the_organisation() {
+    void an_offer_in_the_extract_does_not_link_to_the_organisation() {
         String organization = "CLEANUP UC-008 no organisation link";
         String link = "https://uc008.example.org/organisation";
         VoluntaryFixture.createVoluntaryService(organization, "<p>Kurz</p>", link);
@@ -186,7 +186,7 @@ public class IndexResourceTest {
      * fourth, further away than the others, is left to the complete list.
      */
     @Test
-    public void the_event_extract_is_limited() {
+    void the_event_extract_is_limited() {
         for (int i = 1; i <= 3; i++) {
             EventFixture.createEvent("CLEANUP UC-008 near " + i, LocalDate.now());
         }
@@ -206,7 +206,7 @@ public class IndexResourceTest {
      * An older one is left to the complete list.
      */
     @Test
-    public void the_offer_extract_is_limited() {
+    void the_offer_extract_is_limited() {
         String oldest = "CLEANUP UC-008 offer oldest";
         VoluntaryFixture.createVoluntaryService(oldest);
         VoluntaryFixture.createVoluntaryService("CLEANUP UC-008 offer middle");
@@ -228,7 +228,7 @@ public class IndexResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = {"admin"})
-    public void an_administrator_gets_the_maintenance_functions_as_a_quieter_group() {
+    void an_administrator_gets_the_maintenance_functions_as_a_quieter_group() {
         String body = fetch(indexEndpoint);
 
         int group = body.indexOf("<div class=\"admin-bar\">");
@@ -241,7 +241,7 @@ public class IndexResourceTest {
 
     /** A4, the other side: a visitor without a session gets no maintenance functions. */
     @Test
-    public void a_visitor_gets_no_maintenance_functions() {
+    void a_visitor_gets_no_maintenance_functions() {
         String body = fetch(indexEndpoint);
 
         assertThat(body, not(containsString("<div class=\"admin-bar\">")));
@@ -250,7 +250,7 @@ public class IndexResourceTest {
 
     /** Success postcondition: opening the start page changes no data. */
     @Test
-    public void entering_the_platform_changes_no_data() {
+    void entering_the_platform_changes_no_data() {
         long eventId = EventFixture.createEvent("CLEANUP UC-008 unchanged event");
         long offerId = VoluntaryFixture.createVoluntaryService("CLEANUP UC-008 unchanged offer");
         long events = Event.count();
@@ -310,7 +310,7 @@ public class IndexResourceTest {
 
     /** UC-006 BR-010, A5: without a session the general administration entry leads to the sign-in page. */
     @Test
-    public void admin_redirect_to_login() {
+    void admin_redirect_to_login() {
         given().contentType(ContentType.URLENC)
                 .redirects().follow(false)
                 .when()
@@ -323,7 +323,7 @@ public class IndexResourceTest {
     /** UC-006 BR-010, A2: with a session the general administration entry leads to the start page. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void admin_redirect_to_home_if_logged_in() {
+    void admin_redirect_to_home_if_logged_in() {
         given().contentType(ContentType.URLENC)
                 .redirects().follow(false)
                 .cookie("quarkus-credential")

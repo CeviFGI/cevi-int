@@ -3,6 +3,7 @@ package tools.cevi.event;
 import jakarta.ws.rs.FormParam;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * The values of the event form exactly as the administrator typed them (UC-002 step 3).
@@ -37,7 +38,7 @@ public class EventForm {
         form.title = "";
         form.slug = "";
         form.date = "";
-        form.displayDate = LocalDate.now().toString();
+        form.displayDate = LocalDate.now(ZoneId.systemDefault()).toString();
         form.firstDay = "";
         form.lastDay = "";
         form.location = "";

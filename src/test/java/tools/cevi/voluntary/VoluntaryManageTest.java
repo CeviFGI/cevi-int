@@ -6,14 +6,13 @@ import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.specification.RequestSpecification;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.cevi.fixture.Csrf;
+import tools.cevi.fixture.NativeSql;
 import tools.cevi.fixture.EventFixture;
 import tools.cevi.infra.Slug;
 
@@ -43,9 +42,6 @@ class VoluntaryManageTest {
     private static final String FAILING_ORGANIZATION = "CLEANUP UC-004 A6 cannot be stored";
     private static final String UNDELETABLE_ORGANIZATION = "CLEANUP UC-004 A8 cannot be removed";
 
-    @Inject
-    EntityManager entityManager;
-
     @TestHTTPEndpoint(VoluntaryResource.class)
     @TestHTTPResource
     URL voluntaryEndpoint;
@@ -61,9 +57,9 @@ class VoluntaryManageTest {
     @AfterEach
     void cleanUp() {
         QuarkusTransaction.requiringNew().run(() -> {
-            entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc004_a6_insert").executeUpdate();
-            entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc004_a6_update").executeUpdate();
-            entityManager.createNativeQuery("DROP TRIGGER IF EXISTS uc004_a8_delete").executeUpdate();
+            NativeSql.execute("DROP TRIGGER IF EXISTS uc004_a6_insert");
+            NativeSql.execute("DROP TRIGGER IF EXISTS uc004_a6_update");
+            NativeSql.execute("DROP TRIGGER IF EXISTS uc004_a8_delete");
             VoluntaryService.delete("organization like ?1", "CLEANUP UC-004 %");
         });
     }
@@ -525,10 +521,9 @@ class VoluntaryManageTest {
     }
 
     private void createFailureTrigger(String name, String operation, String row, String organization) {
-        QuarkusTransaction.requiringNew().run(() -> entityManager.createNativeQuery(
+        QuarkusTransaction.requiringNew().run(() -> NativeSql.execute(
                 "CREATE TRIGGER " + name + " BEFORE " + operation + " ON voluntary_services WHEN " + row
-                        + ".organization = '" + organization + "' BEGIN SELECT RAISE(ABORT, 'UC-004 test'); END")
-                .executeUpdate());
+                        + ".organization = '" + organization + "' BEGIN SELECT RAISE(ABORT, 'UC-004 test'); END"));
     }
 
     /** The Offer Page under {@code slug}, as a visitor opens it (UC-003 step 4). */

@@ -1,8 +1,8 @@
 package tools.cevi.infra;
 
-import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import tools.cevi.fixture.NativeSql;
 import io.quarkus.test.security.TestSecurity;
 import org.apache.http.HttpStatus;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -177,11 +177,10 @@ public class SiteInformationTest {
     }
 
     private static String appliedSchemaVersion() {
-        return QuarkusTransaction.requiringNew().call(() -> (String) Panache.getEntityManager()
-                .createNativeQuery("select version from flyway_schema_history"
+        return QuarkusTransaction.requiringNew().call(() -> NativeSql.string(
+                "select version from flyway_schema_history"
                         + " where success = 1 and version is not null"
-                        + " order by installed_rank desc limit 1")
-                .getSingleResult());
+                        + " order by installed_rank desc limit 1"));
     }
 
     private static String navigationOf(String body) {

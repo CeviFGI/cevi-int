@@ -115,8 +115,8 @@ public class FocusVisibleE2ETest extends PlaywrightTestBase {
         page.keyboard().press("Enter");
         page.keyboard().press("Tab");
 
-        assertTrue(Boolean.TRUE.equals(page.evaluate(
-                        "() => document.activeElement.closest('#inhalt') !== null")),
+        assertEquals(Boolean.TRUE, page.evaluate(
+                        "() => document.activeElement.closest('#inhalt') !== null"),
                 "after the skip link the next stop has to be inside <main>, or the link skipped nothing");
     }
 }

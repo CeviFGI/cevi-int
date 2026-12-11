@@ -17,6 +17,7 @@ import org.xml.sax.InputSource;
 import tools.cevi.event.Event;
 import tools.cevi.fixture.Csrf;
 import tools.cevi.fixture.EventFixture;
+import tools.cevi.fixture.NativeSql;
 import tools.cevi.fixture.VoluntaryFixture;
 import tools.cevi.infra.InstantConverter;
 import tools.cevi.voluntary.VoluntaryService;
@@ -162,24 +163,18 @@ class NewsFeedTest {
             case OFFERS -> "UPDATE voluntary_services SET created = :moment, lastChange = :moment WHERE id = :id";
             default -> throw new IllegalArgumentException(table);
         };
-        QuarkusTransaction.requiringNew().run(() -> Event.getEntityManager()
-                .createNativeQuery(update)
-                .setParameter("moment", anHourAgo)
-                .setParameter("id", id)
-                .executeUpdate());
+        QuarkusTransaction.requiringNew().run(() ->
+                NativeSql.execute(update, Map.of("moment", anHourAgo, "id", id)));
     }
 
     /** The number of rows in every table of the database, by table name. */
-    @SuppressWarnings("unchecked")
     private static Map<String, Long> rowsPerTable() {
         return QuarkusTransaction.requiringNew().call(() -> {
-            var em = Event.getEntityManager();
-            List<String> tables = em.createNativeQuery(
-                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").getResultList();
+            List<String> tables = NativeSql.strings(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
             Map<String, Long> rows = new TreeMap<>();
             for (String table : tables) {
-                Number count = (Number) em.createNativeQuery("SELECT COUNT(*) FROM \"" + table + "\"").getSingleResult();
-                rows.put(table, count.longValue());
+                rows.put(table, NativeSql.number("SELECT COUNT(*) FROM \"" + table + "\""));
             }
             return rows;
         });

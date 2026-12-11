@@ -63,7 +63,7 @@ public class CalendarEntryE2ETest extends PlaywrightTestBase {
 
     /** UC-002 step 3, BR-012 and UC-012 main success scenario, BR-001, A1. */
     @Test
-    public void the_administrator_records_a_period_and_a_visitor_takes_the_event_into_the_calendar() throws IOException {
+    void the_administrator_records_a_period_and_a_visitor_takes_the_event_into_the_calendar() throws IOException {
         signInAsAdministrator();
 
         // UC-002 step 3: the period is entered with the browser's own date fields
@@ -117,7 +117,7 @@ public class CalendarEntryE2ETest extends PlaywrightTestBase {
 
     /** UC-002 A2, BR-012: a Last Day before the First Day is marked, and the typed days stay in the form. */
     @Test
-    public void a_last_day_before_the_first_day_is_marked_in_the_form() {
+    void a_last_day_before_the_first_day_is_marked_in_the_form() {
         signInAsAdministrator();
 
         page.navigate(url("/anlaesse/add"));
@@ -140,7 +140,7 @@ public class CalendarEntryE2ETest extends PlaywrightTestBase {
 
     /** NFR-013, NFR-039: on a phone the offer is a full tap target and takes the page nowhere sideways. */
     @Test
-    public void the_offer_is_a_full_tap_target_on_a_phone() {
+    void the_offer_is_a_full_tap_target_on_a_phone() {
         QuarkusTransaction.requiringNew().run(() -> {
             Event event = new Event();
             event.title = title;

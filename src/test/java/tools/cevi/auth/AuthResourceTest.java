@@ -43,7 +43,7 @@ public class AuthResourceTest {
      * Main success scenario, steps 1 and 2: the sign-in page asks for user name and password.
      */
     @Test
-    public void login_form() {
+    void login_form() {
         given()
                 .when()
                 .get(loginEndpoint)
@@ -59,7 +59,7 @@ public class AuthResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void redirect_to_home_if_logged_in() {
+    void redirect_to_home_if_logged_in() {
         given()
                 .cookie("quarkus-credential")
                 .redirects()
@@ -76,7 +76,7 @@ public class AuthResourceTest {
      * start page.
      */
     @Test
-    public void login_success() {
+    void login_success() {
         given().contentType(ContentType.URLENC)
                 .formParam("j_username", "admin")
                 .formParam("j_password", "admin")
@@ -92,7 +92,7 @@ public class AuthResourceTest {
      * A1: credentials that are not recognised lead to the error page and establish no session.
      */
     @Test
-    public void login_failed() {
+    void login_failed() {
         String sessionCookie = given().contentType(ContentType.URLENC)
                 .formParam("j_username", "admin")
                 .formParam("j_password", "bla")
@@ -110,7 +110,7 @@ public class AuthResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void logout_when_logged_in() {
+    void logout_when_logged_in() {
         Csrf.given()
                 .cookie("quarkus-credential")
                 .redirects()
@@ -126,7 +126,7 @@ public class AuthResourceTest {
      * A4: signing out without an active session leads to the start page.
      */
     @Test
-    public void logout_when_not_logged_in() {
+    void logout_when_not_logged_in() {
         Csrf.given()
                 .redirects()
                 .follow(false)
@@ -142,7 +142,7 @@ public class AuthResourceTest {
      * without an active session and leads to the start page, not to the confirmation.
      */
     @Test
-    public void logout_with_stale_session_cookie() {
+    void logout_with_stale_session_cookie() {
         Csrf.given()
                 .cookie("quarkus-credential", "expired-or-forged")
                 .redirects()
@@ -158,7 +158,7 @@ public class AuthResourceTest {
      * A3 step 2: the confirmation tells the administrator they are signed out.
      */
     @Test
-    public void logged_out() {
+    void logged_out() {
         given().when().get(loggedOutEndpoint).then().statusCode(HttpStatus.SC_OK).body(containsString("Abgemeldet"));
     }
 
@@ -166,7 +166,7 @@ public class AuthResourceTest {
      * BR-010, A5: without a session the general administration entry leads to the sign-in page.
      */
     @Test
-    public void auth_redirect_to_login() {
+    void auth_redirect_to_login() {
         given().contentType(ContentType.URLENC)
                 .redirects().follow(false)
                 .when()
@@ -181,7 +181,7 @@ public class AuthResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void auth_redirect_to_home_if_logged_in() {
+    void auth_redirect_to_home_if_logged_in() {
         given().contentType(ContentType.URLENC)
                 .redirects().follow(false)
                 .cookie("quarkus-credential")
@@ -199,7 +199,7 @@ public class AuthResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void logout_only_from_the_systems_own_form() {
+    void logout_only_from_the_systems_own_form() {
         Csrf.givenWithoutToken()
                 .redirects().follow(false)
                 .when()
@@ -226,7 +226,7 @@ public class AuthResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void error_page_without_token_renders_for_a_signed_in_administrator() {
+    void error_page_without_token_renders_for_a_signed_in_administrator() {
         given()
                 .when()
                 .get("/")

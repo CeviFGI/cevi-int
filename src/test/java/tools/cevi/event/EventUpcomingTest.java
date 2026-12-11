@@ -37,7 +37,7 @@ public class EventUpcomingTest {
 
     /** UC-001 main success scenario, UC-006 BR-003: a visitor sees the events but no maintenance links. */
     @Test
-    public void show_upcoming() {
+    void show_upcoming() {
         List<Event> events = Event.upcomingEvents();
         assertThat(events, is(not(empty())));
         given()
@@ -56,7 +56,7 @@ public class EventUpcomingTest {
      * there and the tail of the text has to be absent.
      */
     @Test
-    public void list_shows_an_excerpt_and_the_event_page_the_whole_text() {
+    void list_shows_an_excerpt_and_the_event_page_the_whole_text() {
         String title = "CLEANUP list_shows_an_excerpt";
         String tail = "SCHLUSSDESTEXTES";
         String description = "<p>" + "Wort ".repeat(60) + tail + "</p>";
@@ -82,7 +82,7 @@ public class EventUpcomingTest {
      * gives a different number of words.
      */
     @Test
-    public void list_excerpt_is_at_most_160_characters() {
+    void list_excerpt_is_at_most_160_characters() {
         String title = "CLEANUP list_excerpt_160";
         EventFixture.createEvent(title, LocalDate.now().plusDays(10), "<p>" + "Wort ".repeat(60) + "</p>");
         String expected = "Wort ".repeat(32).strip() + "…";
@@ -94,7 +94,7 @@ public class EventUpcomingTest {
 
     /** UC-001 BR-005: how long an event stays announced is derived from the display date it already has. */
     @Test
-    public void list_states_how_much_time_an_event_has_left() {
+    void list_states_how_much_time_an_event_has_left() {
         EventFixture.createEvent("CLEANUP countdown_in_list", LocalDate.now().plusDays(3));
 
         given().when().get(eventEndpoint).then()
@@ -105,7 +105,7 @@ public class EventUpcomingTest {
     /** UC-006 BR-003, main success scenario step 7: a signed-in administrator sees the maintenance links. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_link_when_logged_in() {
+    void edit_link_when_logged_in() {
         List<Event> events = Event.upcomingEvents();
         assertThat(events, is(not(empty())));
         given()
@@ -125,7 +125,7 @@ public class EventUpcomingTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void maintenance_control_is_visually_quieter() {
+    void maintenance_control_is_visually_quieter() {
         given()
                 .when()
                 .get(eventEndpoint)
@@ -138,7 +138,7 @@ public class EventUpcomingTest {
     /** UC-001 BR-002: the closest event comes first. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void order_upcoming_by_displayDate() {
+    void order_upcoming_by_displayDate() {
         String title1 = "CLEANUP order_upcoming_by_displayDate 1";
         String title2 = "CLEANUP order_upcoming_by_displayDate 2";
         EventFixture.createEvent(title1, LocalDate.now().plusDays(5));
@@ -165,7 +165,7 @@ public class EventUpcomingTest {
     /** UC-001 BR-001: a past event stays stored but is not upcoming. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void no_past_events_as_upcoming() {
+    void no_past_events_as_upcoming() {
         String title = "CLEANUP no_past_events_as_upcoming";
         EventFixture.createEvent(title, LocalDate.now().minusDays(5));
         var pastEvent = Event.upcomingEvents().stream().filter(e -> e.title.equals(title)).toList();
@@ -177,7 +177,7 @@ public class EventUpcomingTest {
      * date text and its location, and leads to its own page under its short name.
      */
     @Test
-    public void list_presents_date_text_and_location_and_links_to_the_event_page() {
+    void list_presents_date_text_and_location_and_links_to_the_event_page() {
         String title = "CLEANUP list_presents_date_and_location";
         long id = EventFixture.createEvent(title, LocalDate.now().plusDays(20),
                 "12. - 19. Juli 2099", "Lissabon", "<p>Ein Sommerlager</p>");
@@ -196,7 +196,7 @@ public class EventUpcomingTest {
      * characters with a meaning in an address; the entry's link still leads to exactly that event.
      */
     @Test
-    public void an_entry_leads_to_its_event_page_whatever_the_short_name_holds() {
+    void an_entry_leads_to_its_event_page_whatever_the_short_name_holds() {
         String title = "CLEANUP odd_short_name";
         long id = EventFixture.createEvent(title, LocalDate.now().plusDays(20));
         String slug = "cleanup-odd a&b#c+d%e";
@@ -217,7 +217,7 @@ public class EventUpcomingTest {
      * listed, one whose display date was yesterday is not.
      */
     @Test
-    public void list_shows_an_event_until_its_display_date_and_hides_it_afterwards() {
+    void list_shows_an_event_until_its_display_date_and_hides_it_afterwards() {
         String today = "CLEANUP display_date_today";
         String yesterday = "CLEANUP display_date_yesterday";
         EventFixture.createEvent(today, LocalDate.now());
@@ -232,7 +232,7 @@ public class EventUpcomingTest {
 
     /** UC-001 BR-002: on the page, the event with the earlier display date is presented first. */
     @Test
-    public void list_page_presents_the_closest_event_first() {
+    void list_page_presents_the_closest_event_first() {
         String later = "CLEANUP page_order_later";
         String sooner = "CLEANUP page_order_sooner";
         EventFixture.createEvent(later, LocalDate.now().plusDays(9));
@@ -248,7 +248,7 @@ public class EventUpcomingTest {
 
     /** UC-001 A3: a description shorter than the excerpt is shown in full, with no sign of a cut. */
     @Test
-    public void short_description_is_presented_in_full_without_an_ellipsis() {
+    void short_description_is_presented_in_full_without_an_ellipsis() {
         String title = "CLEANUP short_description";
         EventFixture.createEvent(title, LocalDate.now().plusDays(10), "<p>Kurz und vollst\u00e4ndig</p>");
 
@@ -264,7 +264,7 @@ public class EventUpcomingTest {
      * way to the working group instead.
      */
     @Test
-    public void empty_list_explains_and_offers_the_way_to_the_working_group() {
+    void empty_list_explains_and_offers_the_way_to_the_working_group() {
         Map<Integer, LocalDate> hidden = moveUpcomingEventsIntoThePast();
         try {
             given().when().get(eventEndpoint).then()
@@ -285,7 +285,7 @@ public class EventUpcomingTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void maintenance_controls_form_a_separate_group_below_the_visitor_control() {
+    void maintenance_controls_form_a_separate_group_below_the_visitor_control() {
         long id = EventFixture.createEvent("CLEANUP maintenance_group", LocalDate.now().plusDays(10));
 
         String page = given().when().get(eventEndpoint).then()
@@ -308,7 +308,7 @@ public class EventUpcomingTest {
 
     /** UC-001 postcondition: browsing the list and an event page changes no data. */
     @Test
-    public void browsing_changes_no_data() {
+    void browsing_changes_no_data() {
         long id = EventFixture.createEvent("CLEANUP browsing_changes_no_data", LocalDate.now().plusDays(4));
         String slug = ((Event) Event.findById(id)).slug;
         Map<String, List<String>> before = snapshot();

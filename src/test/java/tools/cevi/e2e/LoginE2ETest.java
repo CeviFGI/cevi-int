@@ -23,7 +23,7 @@ public class LoginE2ETest extends PlaywrightTestBase {
      * maintenance links.
      */
     @Test
-    public void login_with_demo_credentials_shows_logout_button() {
+    void login_with_demo_credentials_shows_logout_button() {
         page.navigate(url("/auth/login"));
 
         page.locator("input[name='j_username']").fill("admin");
@@ -46,7 +46,7 @@ public class LoginE2ETest extends PlaywrightTestBase {
      * A3: afterwards the maintenance functions are no longer accessible.
      */
     @Test
-    public void logout_ends_the_session() {
+    void logout_ends_the_session() {
         page.navigate(url("/auth/login"));
         page.locator("input[name='j_username']").fill("admin");
         page.locator("input[name='j_password']").fill("admin");
@@ -67,7 +67,7 @@ public class LoginE2ETest extends PlaywrightTestBase {
 
     /** A1: a failed attempt leads to the error page and establishes no session. */
     @Test
-    public void failed_login_shows_error_page() {
+    void failed_login_shows_error_page() {
         page.navigate(url("/auth/login"));
 
         page.locator("input[name='j_username']").fill("admin");
