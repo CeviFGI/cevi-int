@@ -1,5 +1,28 @@
 # Release Notes
 
+## 1.1.0 — 2026-12-11
+
+Since v1.0.2 (2026-11-08).
+
+### New
+
+- **Add an Event to the Calendar** — A visitor takes an Event from its Event Page into their own calendar as a Calendar Entry, without typing its dates, place and address in by hand. (UC-012)
+- **Subscribe to the News Feed** — A visitor subscribes in a feed reader to the News Feed, which lists every Voluntary Service Offer and every Upcoming Event, the most recent Last Change first. A changed entry appears again as new. Every public page names the News Feed. (UC-013)
+
+### Changed
+
+- **Manage Events** — An administrator can additionally record the First Day and Last Day of an Event. They are either both given or both left empty, and the Last Day must not lie before the First Day. An Event with a period offers visitors its Calendar Entry. (UC-002)
+
+### Requirements delivered
+
+| ID      | Requirement                    |
+|---------|--------------------------------|
+| FR-046  | Record Event Period            |
+| FR-047  | Add Event to Calendar          |
+| FR-048  | Subscribe to the News Feed     |
+| FR-049  | Find the News Feed             |
+| NFR-048 | Calendar Entry Format          |
+
 ## 1.0.2 — 2026-11-08
 
 First release.
