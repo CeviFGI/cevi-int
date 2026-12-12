@@ -44,6 +44,7 @@ test cases.
 | Allow-List              | The documented set of HTML tags, attributes and URL schemes a Description may keep; everything else is removed on the server before storage (NFR-010).                                     | Whitelist                  |
 | Excerpt                 | At most 160 characters of a Description's visible text shown instead of the full text: in a list entry its beginning (UC-001 BR-004); on the Search Results Page the passage around the earliest occurrence of the Search Term, or the beginning when it does not occur there (UC-010 BR-008). | Teaser                     |
 | Last Change             | The moment an Event or a Voluntary Service Offer was last created or changed by an Administrator; set by the system on every save that changes it, never entered by hand. Entries that existed before the News Feed carry the moment of the migration that introduced it. | Timestamp |
+| Attachment              | A PDF or JPEG file that an Administrator adds to an Event or a Voluntary Service Offer, at most 5 per Event or offer and at most 20 MB each; Visitors download it from the Event Page or Offer Page (FR-050, FR-051). Labelled *Anhang* in the German interface. | Upload, Enclosure |
 
 ## Contact
 

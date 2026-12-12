@@ -6,9 +6,10 @@
 **Use Case Name:** Manage Voluntary Service Offers
 **Primary Actor:** Administrator
 **Goal:** An administrator keeps the published voluntary service offers accurate by adding new offers, correcting existing ones and removing offers that are no longer available.
-**Status:** Done
+**Trigger:** The administrator wants to add, correct or remove a voluntary service offer.
+**Status:** Approved
 
-**Requirements:** [FR-008, FR-011, FR-012, FR-013, FR-033, FR-044, NFR-006, NFR-011, NFR-021](../requirements.md)
+**Requirements:** [FR-008, FR-011, FR-012, FR-013, FR-033, FR-044, FR-048, FR-050, NFR-006, NFR-011, NFR-021, NFR-049, NFR-051](../requirements.md)
 
 ## Preconditions
 
@@ -19,13 +20,13 @@
 
 1. The administrator opens the Offer List and chooses to add a new offer.
 2. The system presents an empty offer form.
-3. The administrator enters the Organisation, the Organisation Link, the location and a formatted Description, and optionally a Short Name for the offer's Public Address.
+3. The administrator enters the Organisation, the Organisation Link, the location and a formatted Description, optionally a Short Name for the offer's Public Address and up to 5 Attachments.
 4. The administrator submits the form.
 5. The system confirms that the submission comes from a form it handed out to the browser the administrator works in.
 6. The system derives a Short Name from the Organisation and the location if none was entered.
-7. The system checks that all mandatory information is present, that no value exceeds its permitted length, that the Organisation Link is a web address and that the Short Name is not already used by another offer; a Short Name the administrator entered is taken as entered (BR-009).
+7. The system checks that all mandatory information is present, that no value exceeds its permitted length, that the Organisation Link is a web address and that the Short Name is not already used by another offer and that every Attachment is acceptable (UC-002 BR-013); a Short Name the administrator entered is taken as entered (BR-009).
 8. The system reduces the formatted Description to the formatting it permits, discarding anything else.
-9. The system records the offer and presents the updated Offer List.
+9. The system records the offer with its Attachments and presents the updated Offer List.
 
 ## Alternative Flows
 
@@ -34,8 +35,8 @@
 **Trigger:** The administrator chooses to edit an offer instead of adding one (step 1)
 **Flow:**
 
-1. The system presents the form filled with the current values of that offer, including its Short Name.
-2. The administrator changes the values and submits the form.
+1. The system presents the form filled with the current values of that offer, including its Short Name and its Attachments.
+2. The administrator changes the values, removes Attachments, adds new ones within the limit of UC-002 BR-013 and submits the form.
 3. The system validates the entry as in steps 5 to 8 and records the changed offer.
 4. Use case ends.
 
@@ -55,7 +56,7 @@
 1. The system presents the offer and asks the administrator to confirm the removal on a Confirmation Page.
 2. The administrator confirms by submitting that form.
 3. The system confirms that the confirmation comes from a form it handed out to the browser the administrator works in.
-4. The system removes the offer and presents the updated Offer List.
+4. The system removes the offer together with its Attachments and presents the updated Offer List.
 5. Use case ends.
 
 ### A4: Removal not confirmed
@@ -100,16 +101,24 @@
 2. The system presents the Confirmation Page again and informs the administrator that the offer could not be removed.
 3. Use case ends.
 
+### A9: Attachment not acceptable
+
+**Trigger:** An Attachment is not acceptable under UC-002 BR-013, or the offer would hold more than 5 Attachments (step 7)
+**Flow:**
+
+1. The system rejects the entry as in UC-002 A10 and presents the form again.
+2. Use case continues at step 3.
+
 ## Postconditions
 
 ### Success Postconditions
 
-- The offer is added, changed or removed, and the Offer List and the offer's Offer Page reflect the change immediately.
+- The offer is added, changed or removed, together with the Attachments the administrator added or removed, and the Offer List and the offer's Offer Page reflect the change immediately.
 - Every stored offer has a Short Name that no other offer uses.
 
 ### Failure Postconditions
 
-- No offer is added, changed or removed; the stored data is exactly as it was before the attempt.
+- No offer is added, changed or removed; the stored data is exactly as it was before the attempt. No address delivers a file left over from the attempt to a visitor, and the platform removes it at its next start or at the next change of that offer.
 
 ## Business Rules
 
@@ -150,3 +159,7 @@ Changing the Organisation or the location of an existing offer does not change i
 A Short Name the administrator enters is stored as entered and only checked for uniqueness (BR-006) and length (BR-004), as for an event (UC-002 step 7). Only a derived Short Name is brought into the readable form of BR-007.
 
 Offers are also covered by UC-002 BR-009 (changes accepted only from the system's own forms) and UC-002 BR-010 (descriptions keep only permitted formatting).
+
+### BR-010: Attachments of an offer follow those of an event
+
+An offer's Attachments follow UC-002 BR-013 (limits), BR-014 (kept, removed or added in the form, removed with the offer) and BR-015 (a change of Attachments is a change of the offer's Last Change); where those rules say event, read offer.

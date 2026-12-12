@@ -22,6 +22,7 @@ rectangle "Cevi International" {
     usecase "UC-011\nShare a Voluntary Service Offer" as UC011
     usecase "UC-012\nAdd an Event to the Calendar" as UC012
     usecase "UC-013\nSubscribe to the News Feed" as UC013
+    usecase "UC-014\nDownload Attachments" as UC014
 }
 
 visitor --> UC001
@@ -34,6 +35,7 @@ visitor --> UC010
 visitor --> UC011
 visitor --> UC012
 visitor --> UC013
+visitor --> UC014
 
 admin --> UC002
 admin --> UC004
@@ -48,6 +50,8 @@ UC008 ..> UC003 : <<include>>
 UC009 ..> UC001 : <<extend>>
 UC011 ..> UC003 : <<extend>>
 UC012 ..> UC001 : <<extend>>
+UC014 ..> UC001 : <<extend>>
+UC014 ..> UC003 : <<extend>>
 
 note bottom of UC007
   Besucher: nur die Informationsseiten.
@@ -102,6 +106,14 @@ note bottom of UC013
   (FR-049). Den Zeitpunkt der letzten
   Aenderung setzt das System, wenn in
   UC-002 oder UC-004 gespeichert wird.
+end note
+
+note bottom of UC014
+  Erweitert UC-001 und UC-003 auf der
+  Anlass- bzw. Volontariatsseite (FR-051):
+  bis zu 5 PDF- oder JPG-Anhaenge, gepflegt
+  in UC-002 und UC-004 (FR-050), ohne
+  Anmeldung und ohne Skript.
 end note
 
 @enduml

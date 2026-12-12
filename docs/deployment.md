@@ -112,6 +112,14 @@ the signal worth alerting on.
 | `quarkus.http.limits.max-body-size`        | 1 MB   | Backstop for the anonymous contact form. |
 | `quarkus.http.limits.max-form-attribute-size` | 256 KB | A description may hold 65 535 characters and the editor embeds pasted pictures inline. |
 
+Attachments (UC-002 BR-013, ADR-012) raise the limit on exactly two paths: the event form and the offer
+form for administrators accept request bodies of up to 5 × 20 MB plus form overhead, i.e. **101 MB**.
+Every other path keeps the 1 MB backstop above, so the anonymous contact form cannot be used to upload
+large bodies. Traefik runs no `buffering` middleware on this service, so it imposes no body limit of its
+own; if one is ever added, it must allow 101 MB on those two paths. Allow room for the same volume in
+`/tmp` and in the data directory: a request is first written to a temporary file, and a rejected one is
+deleted again.
+
 Do not lower `max-form-attribute-size` below ~128 KB: Quarkus REST defaults to 2 KB, which silently
 turns every long event description into an HTTP 413.
 
@@ -126,8 +134,9 @@ The image already runs as the unprivileged user `185`.
 
 Two further points:
 
-- **Mount only the database directory.** The volume is `/cluster/swarm/data/international:/data`.
-  Never mount a directory that holds anything besides the database.
+- **Mount only the data directory.** The volume is `/cluster/swarm/data/international:/data`. It holds
+  the database file and the directory `attachments/` (ADR-012) and nothing else. The directory must be
+  writable for user `185`; the application creates `attachments/` at start when it is missing.
 - **A read-only root filesystem** (`read_only: true` plus `tmpfs: [/tmp]`) is set in the reference
   `compose.yml` but **not** in the swarm stack — it has not been verified against a running
   deployment. Enable it there once a deployment with it has been confirmed to start.
@@ -146,16 +155,26 @@ Two further points:
 
 ## 7. Backup
 
-The whole state is one file: `/cluster/swarm/data/international/international.db` (plus the WAL
-sidecar files). There is no documented backup today — this is the largest open operational risk.
+The whole state is the database file `international.db` (plus the WAL sidecar files) **and** the
+directory `attachments/` in the data directory (ADR-012, NFR-051). Both must be backed up together, at
+least every 24 hours (NFR-020).
 
-```shell
-# Consistent copy while the application runs
-sqlite3 /cluster/swarm/data/international/international.db ".backup '/backup/international-$(date +%F).db'"
-```
+The swarm stack (`cevi-tools-infrastructure`, `docker-swarm/stacks/international`) runs the service
+`international-backup`, which every 24 hours
 
-A restore is a file copy plus a restart. Note that a restore to an **empty** database re-triggers the
-initial administrator bootstrap.
+1. writes a consistent snapshot `backups/international_<time>.db` with the SQLite backup API and
+   checks it (`PRAGMA integrity_check`), keeping 30 days,
+2. then mirrors the attachment files into `backups/attachments/`: only missing files are copied, and
+   a file the application has removed stays 30 days, like the snapshots that still refer to it. The
+   application writes a file before the row that refers to it, so copying after the snapshot leaves
+   no row of the snapshot without its file.
+
+The external backup (`intel-nuc`, `scripts/cevitools_fetch.sh`) fetches the newest snapshot and
+`backups/attachments/` read-only into its restic repository.
+
+A restore is a file copy of the snapshot as `international.db` and of the mirrored files as
+`attachments/` (from the same time), plus a restart. Note that a restore to an **empty** database
+re-triggers the initial administrator bootstrap.
 
 ---
 
@@ -171,6 +190,9 @@ initial administrator bootstrap.
 6. Response headers carry `Content-Security-Policy`, `Strict-Transport-Security`,
    `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`.
 7. The session cookie `quarkus-credential` carries `Secure`, `HttpOnly` and `SameSite=Strict`.
+8. The data directory is writable for user `185` and `attachments/` exists after the first start; an
+   Attachment downloaded from an Event Page answers with `Content-Type: application/pdf` or `image/jpeg`
+   and `X-Content-Type-Options: nosniff`.
 
 ```shell
 curl -sI https://international.cevi.tools/anlaesse | grep -iE 'content-security|strict-transport|x-frame|x-content|referrer'

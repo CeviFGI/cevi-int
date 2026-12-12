@@ -1,0 +1,34 @@
+{!
+The Attachments in the event and offer forms (UC-002 step 3, A1, BR-013; UC-004). The stored ones
+are listed with a box to remove them; new files are selected below, at most 5 in all, each at most
+20 MB, PDF or JPG. A browser cannot keep a selection of files across a rejected entry (UC-002 A10),
+so the help says so. The `accept` attribute only guides the file dialog: the server checks the
+type and the content itself (NFR-049).
+!}
+{#let error=messages.messageFor('attachments')}
+<fieldset class="field-group" aria-describedby="attachments-help">
+    <legend>Anhänge</legend>
+    {#if it.size > 0}
+    <ul class="attachments__list">
+        {#for attachment in it}
+        <li class="attachments__item">
+            <a class="attachments__link" href="{attachment.address}">{attachment.fileName}</a>
+            <span class="attachments__size">{attachment.readableSize}</span>
+            <label class="attachments__remove">
+                <input type="checkbox" name="removeAttachment" value="{attachment.id}">
+                Entfernen
+            </label>
+        </li>
+        {/for}
+    </ul>
+    {/if}
+    <div class="field {#if error}is-error{/if}">
+        <label for="attachments">Dateien hinzufügen</label>
+        <input type="file" id="attachments" name="attachments" multiple
+               accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" {#if error}aria-invalid="true"{/if}>
+        {#if error}<p class="field__error">{error}</p>{/if}
+    </div>
+    <span class="field__help" id="attachments-help">Höchstens 5 Anhänge, jeder bis 20 MB, als PDF oder
+          JPG. Wird der Eintrag abgelehnt, müssen die Dateien neu ausgewählt werden.</span>
+</fieldset>
+{/let}

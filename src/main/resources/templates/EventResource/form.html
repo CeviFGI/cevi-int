@@ -14,7 +14,7 @@
 <h1>Neuen Anlass anlegen</h1>
 {/if}
 
-<form class="panel form-card form-card--wide" action="/anlaesse" method="post">
+<form class="panel form-card form-card--wide" action="/anlaesse" method="post" enctype="multipart/form-data">
     {! UC-002 BR-009: changes come only from this form, with a CSRF token bound to this browser !}
     <input type="hidden" name="{inject:csrf.parameterName}" value="{inject:csrf.token}"/>
     <input type="hidden" name="id" value="{form.id}" />
@@ -115,6 +115,9 @@
                       Sätze bilden den Anriss in der Liste.</span>
             </div>
             {/let}
+
+            {! UC-002 BR-013, BR-014: up to 5 Attachments, kept, removed or added here !}
+            {#attachmentFields form.stored messages=validationMessages /}
         </div>
     </div>
 

@@ -31,7 +31,8 @@ public record ValidationMessage(String fieldName, String message) {
             Map.entry("location", "Ort"),
             Map.entry("description", "Beschreibung"),
             Map.entry("organization", "Organisation"),
-            Map.entry("organizationLink", "Link zur Organisation"));
+            Map.entry("organizationLink", "Link zur Organisation"),
+            Map.entry("attachments", "Anhänge"));
 
     public static <T> ValidationMessage of(ConstraintViolation<T> violation) {
         return new ValidationMessage(violation.getPropertyPath().toString(), violation.getMessage());

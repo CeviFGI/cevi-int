@@ -232,3 +232,13 @@ Third-Party Libraries habe ich kein Problem, aber ich möchte soweit möglich ve
 referenzieren/laden; wenn wir sie selber hosten können, kein Problem.
 **Answered by:** Patrick Uhlmann, 2026-11-08
 **Resolved in:** NFR-041, NFR-046, C-020, C-021
+
+## OQ-016: Which defaults hold for Attachments where the request did not say?
+
+**Element:** UC-002 BR-013  
+**Raised by:** /use-case-spec, 2026-12-12  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** (a) One unacceptable Attachment rejects the whole entry and the administrator selects the files again (UC-002 A10); (b) adding or removing an Attachment moves the Last Change of the event or offer, so the News Feed lists it as updated (UC-002 BR-015); (c) the file name shown to visitors is reduced to letters, digits, dot, hyphen and underscore, and two Attachments may share a name; (d) Attachments are not removed from an event whose Display Date has passed, and stay reachable under its Public Address; (e) Attachments are not searched by UC-010 and not part of the News Feed items.  
+
+The request fixed the number (5), the size (20 MB) and the types (PDF, JPEG); the points above were not stated. Each is a reading the specification takes until the working group confirms or corrects it.

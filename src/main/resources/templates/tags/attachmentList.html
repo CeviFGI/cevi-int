@@ -1,0 +1,19 @@
+{!
+The Attachments of an event or an offer on its page (UC-014 step 1, FR-051): file name and size,
+in the order they were added. Plain links that work without script (UC-014 BR-001, C-021); the
+name and the size are the reduced name and the readable size of UC-002 BR-014 and UC-014 BR-004.
+Nothing is shown for an entry without Attachments (UC-014 A1).
+!}
+{#if it.size > 0}
+<section class="attachments" aria-labelledby="attachments-heading">
+    <h2 id="attachments-heading">Anhänge</h2>
+    <ul class="attachments__list">
+        {#for attachment in it}
+        <li class="attachments__item">
+            <a class="attachments__link" href="{attachment.address}">{attachment.fileName}</a>
+            <span class="attachments__size">{attachment.readableSize}</span>
+        </li>
+        {/for}
+    </ul>
+</section>
+{/if}

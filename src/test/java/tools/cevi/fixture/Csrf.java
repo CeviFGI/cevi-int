@@ -39,6 +39,17 @@ public final class Csrf {
     }
 
     /**
+     * @return a multipart request specification with a matching CSRF cookie and form field, the way
+     *         the event and offer forms are submitted since they carry Attachments (UC-002 step 3)
+     */
+    public static RequestSpecification givenMultipart() {
+        String[] pair = loadTokenPair();
+        return RestAssured.given()
+                .cookie(FIELD, pair[0])
+                .multiPart(FIELD, pair[1]);
+    }
+
+    /**
      * Builds the request a foreign page would send: a form token handed out on one page load and
      * the token cookie of another, as if the token had been obtained in a different browser.
      *

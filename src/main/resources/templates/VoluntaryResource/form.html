@@ -14,7 +14,7 @@
 <h1>Neues Volontariat eintragen</h1>
 {/if}
 
-<form class="panel form-card form-card--wide" action="/volontariat" method="post">
+<form class="panel form-card form-card--wide" action="/volontariat" method="post" enctype="multipart/form-data">
     {! UC-002 BR-009: changes come only from this form, with a CSRF token bound to this browser !}
     <input type="hidden" name="{inject:csrf.parameterName}" value="{inject:csrf.token}"/>
     <input type="hidden" name="id" value="{id}" />
@@ -80,6 +80,9 @@
                       schon sagen, worum es geht.</span>
             </div>
             {/let}
+
+            {! UC-004 step 3, A1, A9; UC-002 BR-013: up to 5 Attachments, kept, removed or added here !}
+            {#attachmentFields attachments messages=validationMessages /}
         </div>
     </div>
 

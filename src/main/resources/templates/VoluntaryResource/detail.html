@@ -50,6 +50,9 @@ allow-list when it was stored (NFR-010); prose.css styles everything that list p
 UC-003 BR-004: the complete Description, only here.!}
 <div class="prose">{service.description.withScrollableTables.raw}</div>
 
+{! UC-014: the Attachments, a list of plain links !}
+{#attachmentList attachments /}
+
 {! UC-003 BR-002, BR-003: after the complete offer, the page's primary control leads to the
 Organisation. It opens separately (step 6); rel keeps the new tab from reaching back into this page. !}
 <div class="teaser">

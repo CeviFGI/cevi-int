@@ -8,11 +8,13 @@ erDiagram
     VOLUNTARY_SERVICE { }
     CONTACT_FORM_ENTRY { }
     USER { }
+    ATTACHMENT { }
 ```
 
 The schema contains no foreign keys and no associations: every entity stands on its own.
 Events, voluntary service offers, contact messages and user accounts are
-maintained independently of each other.
+maintained independently of each other. An attachment names its event or offer by type and id, without
+a database foreign key, and is removed by the application together with its owner.
 
 ### EVENT
 
@@ -94,6 +96,31 @@ built from a short name of its own, unique among the offers. It does not have to
 - `description` is subject to the same [Rich Text Allow-List](#rich-text-allow-list) as
   `EVENT.description`.
 - `created` and `lastChange` follow the same rules as `EVENT.created` and `EVENT.lastChange`.
+
+### ATTACHMENT
+
+A PDF or JPEG file that an administrator attached to an event or a voluntary service offer and that visitors download from its page.
+
+| Attribute   | Description                                                                       | Data Type | Length/Precision | Validation Rules                                  |
+|-------------|-----------------------------------------------------------------------------------|-----------|------------------|---------------------------------------------------|
+| id          | Unique identifier                                                                 | Long      | 19               | Primary Key, Sequence                             |
+| ownerType   | Kind of entry the attachment belongs to                                           | String    | 20               | Not Null, Values: EVENT, VOLUNTARY_SERVICE        |
+| ownerId     | Id of the event or voluntary service offer the attachment belongs to              | Long      | 19               | Not Null                                          |
+| fileName    | Name of the file as shown to visitors, reduced as UC-002 BR-014 says | String | 255 | Not Null                                          |
+| contentType | Type of the content, verified against the leading bytes of the file               | String    | 20               | Not Null, Values: application/pdf, image/jpeg     |
+| size        | Size of the file in bytes                                                         | Long      | 19               | Not Null, Min: 1, Max: 20971520                   |
+| storageKey  | Random name of the file below the attachment directory, never derived from the uploaded name | String | 36 | Not Null, Unique                                  |
+| position    | Order in which the attachments of one entry are shown, starting at 1              | Integer   | 10               | Not Null, Min: 1, Max: 5                          |
+| created     | Moment the attachment was added                                                   | DateTime  | -                | Not Null                                          |
+
+The content is not a column: it is the file `attachments/<storageKey>` next to the database file (ADR-012).
+
+#### Constraints
+
+- An event or an offer has at most 5 attachments (`ownerType`, `ownerId`); `position` is unique within them (`ownerType`, `ownerId`, `position` are unique together).
+- `fileName` ends in `.pdf`, `.jpg` or `.jpeg` and matches `contentType`; the leading bytes of the file are `%PDF-` for `application/pdf` and `FF D8 FF` for `image/jpeg` (NFR-049).
+- Removing an event or an offer removes its attachments, rows and files (NFR-051); no attachment row exists without its file.
+- Adding, replacing or removing an attachment moves the `lastChange` of its owner (FR-048).
 
 ### CONTACT_FORM_ENTRY
 

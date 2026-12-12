@@ -1,9 +1,13 @@
 package tools.cevi.event;
 
 import jakarta.ws.rs.FormParam;
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+import tools.cevi.attachment.Attachment;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 
 /**
  * The values of the event form exactly as the administrator typed them (UC-002 step 3).
@@ -31,6 +35,14 @@ public class EventForm {
     public String location;
     @FormParam("description")
     public String description;
+    /** UC-002 step 3: the files selected for new Attachments; empty without a multipart submission. */
+    @RestForm("attachments")
+    public List<FileUpload> attachments;
+    /** UC-002 A1: the ids of the stored Attachments the administrator wants removed. */
+    @RestForm("removeAttachment")
+    public List<Long> removeAttachment;
+    /** The stored Attachments the form shows; never read from a submission. */
+    public List<Attachment> stored = List.of();
 
     /** UC-002 step 2: an empty form with today's date pre-filled as the display date. */
     static EventForm empty() {

@@ -1,5 +1,8 @@
 package tools.cevi.event;
 
+import tools.cevi.attachment.Attachment;
+import tools.cevi.attachment.Attachments;
+import tools.cevi.infra.Changes;
 import tools.cevi.infra.Transactions;
 import io.quarkus.logging.Log;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -22,6 +25,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import jakarta.annotation.security.RolesAllowed;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 import tools.cevi.infra.HtmlSanitizer;
 import tools.cevi.infra.PublicAddress;
 import tools.cevi.infra.Slug;
@@ -36,10 +40,12 @@ public class EventResource {
     private static final String SLUG_TAKEN = "Es existiert bereits ein anderer Eintrag mit demselben Slug";
 
     private final Validator validator;
+    private final Attachments attachments;
 
     @Inject
-    public EventResource(Validator validator) {
+    public EventResource(Validator validator, Attachments attachments) {
         this.validator = validator;
+        this.attachments = attachments;
     }
 
     @CheckedTemplate
@@ -50,7 +56,8 @@ public class EventResource {
         public static native TemplateInstance list(List<Event> events);
         public static native TemplateInstance form(EventForm form, ValidationMessages validationMessages);
         public static native TemplateInstance delete(Event event, boolean removalFailed);
-        public static native TemplateInstance detail(Event event, PublicAddress share, String calendarEntry);
+        public static native TemplateInstance detail(Event event, PublicAddress share, String calendarEntry,
+                                                     List<Attachment> attachments);
     }
 
     @GET
@@ -80,7 +87,9 @@ public class EventResource {
         if (event == null) {
             throw new NotFoundException("Event with id " + id + " not found");
         }
-        return Templates.form(EventForm.of(event), ValidationMessages.none());
+        EventForm form = EventForm.of(event);
+        form.stored = attachments.of(Attachment.EVENT, event.id);
+        return Templates.form(form, ValidationMessages.none());
     }
 
     @GET
@@ -95,7 +104,8 @@ public class EventResource {
         PublicAddress share = PublicAddress.of(uriInfo, DETAIL_PATH, event.slug);
         // UC-012 BR-001, A1: the offer of the Calendar Entry only while the event has a period
         String calendarEntry = event.hasPeriod() ? PublicAddress.of(uriInfo, CALENDAR_PATH, event.slug).path() : null;
-        return Templates.detail(event, share, calendarEntry);
+        // UC-014 step 1: the Attachments, in the order they were added
+        return Templates.detail(event, share, calendarEntry, attachments.of(Attachment.EVENT, event.id));
     }
 
     /**
@@ -165,7 +175,7 @@ public class EventResource {
     // UC-002 BR-009: a POST whose CSRF token matches this browser's token cookie (quarkus-rest-csrf)
     @POST
     @RolesAllowed("admin")
-    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Consumes({MediaType.APPLICATION_FORM_URLENCODED, MediaType.MULTIPART_FORM_DATA})
     @Produces(MediaType.TEXT_HTML)
     public Response submit(@BeanParam EventForm form) {
         // UC-002 BR-010: reduced here rather than in the templates: the description is rendered
@@ -195,16 +205,25 @@ public class EventResource {
         }
 
         violations.addAll(validate(event));
+        // UC-002 BR-013: Attachments within the limits, or the whole entry is rejected (A10)
+        List<FileUpload> uploads = Attachments.selected(form.attachments);
+        violations.addAll(attachments.check(Attachment.EVENT, 0, uploads, null));
         if (violations.isEmpty()) {
+            Attachments.Change change = null;
             try {
                 QuarkusTransaction.begin();
                 event.persist();
+                change = attachments.apply(Attachment.EVENT, event.id, uploads, null);
                 QuarkusTransaction.commit();
+                change.committed();
                 Log.info("Created: " + event);
                 return Response.seeOther(EVENT_LIST).build();
             } catch (Exception e) {
                 Log.error("Unable to save [" + event  + "] to database.", e);
                 Transactions.rollbackIfActive();
+                if (change != null) {
+                    change.rolledBack();
+                }
             }
         }
         Log.info("Violations encountered while adding: " + violations);
@@ -236,7 +255,9 @@ public class EventResource {
         return validator.validate(event).stream().map(ValidationMessage::of).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    private static Response rejected(EventForm form, Set<ValidationMessage> violations) {
+    private Response rejected(EventForm form, Set<ValidationMessage> violations) {
+        // UC-002 A2, A10: the stored Attachments come back with the form; selected files cannot
+        form.stored = attachments.of(Attachment.EVENT, (int) form.id);
         return Response.status(Response.Status.BAD_REQUEST).entity(Templates.form(form, ValidationMessages.of(violations)).render()).build();
     }
 
@@ -271,6 +292,7 @@ public class EventResource {
         }
 
         Event event = null;
+        Attachments.Change change = null;
         Set<ValidationMessage> violations = new LinkedHashSet<>();
         try {
             QuarkusTransaction.begin();
@@ -287,12 +309,21 @@ public class EventResource {
                 Transactions.rollbackIfActive();
                 throw new NotFoundException("Event with id " + id + " not found");
             }
+            // Asked before the changed values reach the managed event: the query would flush them first
+            List<FileUpload> uploads = Attachments.selected(form.attachments);
+            violations.addAll(attachments.check(Attachment.EVENT, (int) id, uploads, form.removeAttachment));
             apply(form, event, violations);
 
             violations.addAll(validate(event));
             if (violations.isEmpty()) {
+                change = attachments.apply(Attachment.EVENT, (int) id, uploads, form.removeAttachment);
+                if (change.changed()) {
+                    // UC-002 BR-015: a change of Attachments is a change of the event
+                    event.lastChange = Changes.now();
+                }
                 event.persist();
                 QuarkusTransaction.commit();
+                change.committed();
                 Log.info("Updated: " + event);
                 return Response.seeOther(EVENT_LIST).build();
             } else {
@@ -303,6 +334,9 @@ public class EventResource {
         } catch (Exception e) {
             Log.error("Unable to save event [" + event  + "] to database.", e);
             Transactions.rollbackIfActive();
+            if (change != null) {
+                change.rolledBack();
+            }
         }
         Log.info("Violations encountered while updating: " + violations);
         return rejected(form, violations);
@@ -315,8 +349,11 @@ public class EventResource {
     private Response handleDelete(Event event) {
         try {
             QuarkusTransaction.begin();
+            // UC-002 A3, BR-014: the Attachments go with their event
+            Attachments.Change change = attachments.removeAll(Attachment.EVENT, event.id);
             Event.deleteById(event.id);
             QuarkusTransaction.commit();
+            change.committed();
             return Response.seeOther(EVENT_LIST).build();
         } catch (Exception e) {
             Log.error("Unable to delete event [" + event.id + "] from database.", e);
