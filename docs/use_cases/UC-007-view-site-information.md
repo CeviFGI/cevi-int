@@ -6,7 +6,7 @@
 **Use Case Name:** View Site Information
 **Primary Actor:** Besucher, Operator
 **Goal:** A visitor learns who runs the platform and how their data is handled, and an operator can check which version of the application is running.
-**Status:** Approved
+**Status:** Tested
 
 **Requirements:** [FR-024, FR-025, FR-026, FR-028, FR-039](../requirements.md)
 

@@ -78,4 +78,28 @@ public class LoginE2ETest extends PlaywrightTestBase {
         assertThat(page.url(), containsString("/auth/error"));
         assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Ausloggen")).isVisible(), is(false));
     }
+
+    /**
+     * UC-006 BR-011 and UC-007 BR-005 in a real browser: a visitor finds the sign-in page through the
+     * link at the bottom of the start page and sees no version; after signing in the same place shows
+     * the version, leading to the version page.
+     */
+    @Test
+    void the_footer_leads_visitors_to_sign_in_and_shows_administrators_the_version() {
+        page.navigate(url("/"));
+        assertThat(page.locator("a.site-footer__admin[href='/version']").count(), is(0));
+
+        page.locator("a.site-footer__admin").click();
+        page.waitForURL("**/auth/login");
+
+        page.locator("input[name='j_username']").fill("admin");
+        page.locator("input[name='j_password']").fill("admin");
+        page.locator(".form-actions button[type='submit']").click();
+        page.waitForURL(url("/"));
+
+        assertThat(page.locator("a.site-footer__admin[href='/auth/login']").count(), is(0));
+        page.locator("a.site-footer__admin[href='/version']").click();
+        page.waitForURL("**/version");
+        assertThat(page.content(), containsString("Datenbankschema"));
+    }
 }
