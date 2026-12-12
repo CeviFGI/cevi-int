@@ -7,7 +7,7 @@
 **Primary Actor:** Administrator
 **Goal:** An administrator keeps the published voluntary service offers accurate by adding new offers, correcting existing ones and removing offers that are no longer available.
 **Trigger:** The administrator wants to add, correct or remove a voluntary service offer.
-**Status:** Approved
+**Status:** Tested
 
 **Requirements:** [FR-008, FR-011, FR-012, FR-013, FR-033, FR-044, FR-048, FR-050, NFR-006, NFR-011, NFR-021, NFR-049](../requirements.md)
 

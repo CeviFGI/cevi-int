@@ -7,7 +7,7 @@
 **Primary Actor:** Besucher
 **Goal:** A visitor reads the flyer, programme or picture that the administrators attached to an event or a voluntary service offer, so that they have the details the announcement refers to without searching for them elsewhere.
 **Trigger:** The visitor opens the Event Page of an event or the Offer Page of an offer.
-**Status:** Approved
+**Status:** Tested
 
 **Requirements:** [FR-051, NFR-042, NFR-050, C-021](../requirements.md)
 **Layers:** UI

@@ -7,7 +7,7 @@
 **Primary Actor:** Administrator
 **Goal:** An administrator keeps the published list of international events current by adding new events, correcting existing ones and removing events that no longer belong on the list.
 **Trigger:** The administrator wants to add, correct or remove an event.
-**Status:** Approved
+**Status:** Tested
 
 **Requirements:** [FR-004, FR-005, FR-006, FR-007, FR-008, FR-033, FR-046, FR-048, FR-050, NFR-006, NFR-011, NFR-021, NFR-049](../requirements.md)
 
