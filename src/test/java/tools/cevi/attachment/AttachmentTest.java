@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tools.cevi.event.Event;
 import tools.cevi.fixture.Csrf;
+import tools.cevi.fixture.NativeSql;
 import tools.cevi.voluntary.VoluntaryService;
 
 import java.nio.charset.StandardCharsets;
@@ -15,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
@@ -221,10 +223,12 @@ class AttachmentTest {
     void a_missing_file_gives_a_notice() throws Exception {
         int id = createEventWithAttachment("ATT gone", "x.pdf", PDF);
         Attachment attachment = Attachment.findById(id);
+        String slug = QuarkusTransaction.requiringNew().call(() -> Event.<Event>findById(attachment.ownerId).slug);
         Files.delete(Path.of("target/test-attachments").resolve(attachment.storageKey));
 
         given().when().get("/anhang/" + id).then().statusCode(503)
-                .body(containsString("im Moment nicht verfügbar")).body(containsString("/anlaesse"));
+                .body(containsString("im Moment nicht verfügbar"))
+                .body(containsString("href=\"/anlaesse/detail?slug=" + slug + "\""));
     }
 
     /** UC-014 BR-003: the address is a number; anything else is not an Attachment and reveals no path. */
@@ -264,6 +268,215 @@ class AttachmentTest {
                 .body(containsString("ATT Org2"));
 
         assertEquals(0, VoluntaryService.count("organization", "ATT Org2"));
+    }
+
+
+    // ---- UC-014 A3 (offer), A1 (offer), BR-001, Post-S-2 -----------------------------------------------
+
+    /** UC-014 A3: for an offer the way back leads to its Offer Page. */
+    @Test
+    void a_missing_file_of_an_offer_leads_back_to_the_offer_page() throws Exception {
+        String slug = "att-" + UUID.randomUUID();
+        int id = QuarkusTransaction.requiringNew().call(() -> seedOffer(slug, "ATT gone offer", "x.pdf", PDF));
+        Attachment attachment = Attachment.findById(id);
+        Files.delete(Path.of("target/test-attachments").resolve(attachment.storageKey));
+
+        given().when().get("/anhang/" + id).then().statusCode(503)
+                .body(containsString("href=\"/volontariat/detail?slug=" + slug + "\""));
+    }
+
+    /** UC-014 A1: an offer without Attachments shows no list. */
+    @Test
+    void an_offer_without_attachments_shows_no_list() {
+        String slug = "att-" + UUID.randomUUID();
+        QuarkusTransaction.requiringNew().run(() -> seedOffer(slug, "ATT plain offer", null, null));
+
+        given().queryParam("slug", slug).when().get("/volontariat/detail").then().statusCode(200)
+                .body(not(containsString("Anhänge")));
+    }
+
+    /** UC-014 Post-S-2: a download changes nothing: no Attachment, no Last Change moves. */
+    @Test
+    void a_download_changes_nothing() {
+        int id = createEventWithAttachment("ATT readonly", "x.pdf", PDF);
+        long before = Attachment.count();
+        Instant lastChange = QuarkusTransaction.requiringNew().call(() ->
+                Event.<Event>findById(Attachment.<Attachment>findById(id).ownerId).lastChange);
+
+        given().when().get("/anhang/" + id).then().statusCode(200);
+
+        assertEquals(before, QuarkusTransaction.requiringNew().call(() -> Attachment.count()));
+        assertEquals(lastChange, QuarkusTransaction.requiringNew().call(() ->
+                Event.<Event>findById(Attachment.<Attachment>findById(id).ownerId).lastChange));
+    }
+
+    /**
+     * UC-014 BR-001, NFR-042, C-021: a page that lists an Attachment loads everything from its own
+     * origin, the list holds plain links only, and the page carries no inline script.
+     */
+    @Test
+    void a_page_with_an_attachment_stays_on_its_own_origin_and_needs_no_script() {
+        int id = createEventWithAttachment("ATT origin", "x.pdf", PDF);
+        String slug = QuarkusTransaction.requiringNew().call(() -> Event.<Event>findById(Attachment.<Attachment>findById(id).ownerId).slug);
+
+        String page = given().queryParam("slug", slug).when().get("/anlaesse/detail").then().statusCode(200).extract().asString();
+
+        String list = page.substring(page.indexOf("<section class=\"attachments\""), page.indexOf("</section>", page.indexOf("<section class=\"attachments\"")));
+        assertFalse(list.contains("http"), "the list names no other host");
+        assertFalse(list.contains("<script") || list.contains("onclick"), "the list needs no script");
+        assertTrue(java.util.regex.Pattern.compile("(?:\\bsrc=|<link[^>]*\\bhref=)\"(https?:)?//").matcher(page).find() == false,
+                "no asset of another host (NFR-042)");
+        assertFalse(java.util.regex.Pattern.compile("<script(?![^>]*\\bsrc=)").matcher(page).find(), "no inline script (C-021)");
+    }
+
+    // ---- UC-004: the offer counterparts of the event tests ---------------------------------------------
+
+    /** UC-004 A1, BR-010; UC-002 BR-014, BR-015: removing, adding and renumbering on an offer; its Last Change moves. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void an_offer_change_removes_adds_renumbers_and_moves_the_last_change() throws InterruptedException {
+        String slug = "att-" + UUID.randomUUID();
+        QuarkusTransaction.requiringNew().run(() -> {
+            seedOffer(slug, "ATT change offer", "a.pdf", PDF);
+            addToOffer(slug, "b.pdf", PDF);
+            addToOffer(slug, "c.pdf", PDF);
+        });
+        List<Attachment> before = offerAttachments(slug);
+        Path removedFile = Path.of("target/test-attachments").resolve(before.get(1).storageKey);
+        Instant lastChange = offerLastChange(slug);
+        Thread.sleep(10);
+
+        offerForm("ATT change offer", slug).with("id", String.valueOf(offerId(slug)))
+                .with("removeAttachment", String.valueOf(before.get(1).id))
+                .applyTo(withFile(Csrf.givenMultipart(), file("d.jpg", JPG)))
+                .when().redirects().follow(false).post("/volontariat").then().statusCode(303);
+
+        List<Attachment> after = offerAttachments(slug);
+        assertEquals(List.of("a.pdf", "c.pdf", "d.jpg"), after.stream().map(a -> a.fileName).toList());
+        assertEquals(List.of(1, 2, 3), after.stream().map(a -> a.position).toList());
+        assertFalse(Files.exists(removedFile));
+        assertTrue(offerLastChange(slug).isAfter(lastChange));
+    }
+
+    /** UC-004 A3, BR-010; UC-002 BR-014: removing an offer removes its Attachments, rows and files. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void removing_an_offer_removes_its_attachments() {
+        String slug = "att-" + UUID.randomUUID();
+        int attachmentId = QuarkusTransaction.requiringNew().call(() -> seedOffer(slug, "ATT remove offer", "a.pdf", PDF));
+        Attachment attachment = Attachment.findById(attachmentId);
+        Path stored = Path.of("target/test-attachments").resolve(attachment.storageKey);
+        assertTrue(Files.exists(stored));
+
+        Csrf.given().formParam("id", offerId(slug)).when().redirects().follow(false).post("/volontariat/delete").then().statusCode(303);
+
+        assertEquals(0, QuarkusTransaction.requiringNew().call(() -> Attachment.count("id", attachmentId)));
+        assertFalse(Files.exists(stored));
+    }
+
+    /** UC-004 A9, UC-002 BR-013: a sixth Attachment, on an add and on a change, rejects the whole offer. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void a_sixth_attachment_rejects_an_offer() {
+        RequestSpecification add = withFile(Csrf.givenMultipart(), file("1.pdf", PDF), file("2.pdf", PDF), file("3.pdf", PDF),
+                file("4.pdf", PDF), file("5.pdf", PDF), file("6.pdf", PDF));
+        offerForm("ATT six offer", "att-" + UUID.randomUUID()).applyTo(add)
+                .when().post("/volontariat").then().statusCode(400).body(containsString("höchstens 5"));
+        assertEquals(0, VoluntaryService.count("organization", "ATT six offer"));
+
+        String slug = "att-" + UUID.randomUUID();
+        QuarkusTransaction.requiringNew().run(() -> {
+            seedOffer(slug, "ATT five offer", "1.pdf", PDF);
+            for (String name : List.of("2.pdf", "3.pdf", "4.pdf", "5.pdf")) {
+                addToOffer(slug, name, PDF);
+            }
+        });
+        offerForm("ATT five offer", slug).with("id", String.valueOf(offerId(slug)))
+                .applyTo(withFile(Csrf.givenMultipart(), file("6.pdf", PDF)))
+                .when().post("/volontariat").then().statusCode(400).body(containsString("höchstens 5"));
+        assertEquals(5, offerAttachments(slug).size());
+    }
+
+    /** UC-004 A4, BR-003: opening the Confirmation Page and leaving it without confirming removes nothing. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void an_offer_confirmation_left_without_confirming_keeps_the_offer_and_its_attachments() {
+        String slug = "att-" + UUID.randomUUID();
+        QuarkusTransaction.requiringNew().run(() -> seedOffer(slug, "ATT keep offer", "a.pdf", PDF));
+
+        given().queryParam("id", offerId(slug)).when().get("/volontariat/delete").then().statusCode(200);
+        given().when().get("/volontariat").then().statusCode(200);
+
+        assertEquals(1, offerAttachments(slug).size());
+        assertEquals(1, QuarkusTransaction.requiringNew().call(() -> VoluntaryService.count("slug", slug)));
+    }
+
+    // ---- UC-002 A6, A8, Post-F-1; UC-004 Post-F-1; NFR-051: failures with Attachments --------------------
+
+    /** UC-002 A6, Post-F-1, NFR-051: the store refuses the Attachment of a new event: nothing is recorded, no file stays. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void a_new_event_whose_attachment_cannot_be_stored_leaves_nothing_behind() {
+        Set<String> files = storedFiles();
+        withFailingAttachmentInsert("uc002_att_add", () -> {
+            Form form = eventForm("ATT cannot store");
+            String html = submit(form, file("a.pdf", PDF)).then().statusCode(400).extract().asString();
+            assertTrue(html.contains("Neuen Anlass anlegen") && html.contains("ATT cannot store"), "the form comes back");
+        });
+
+        assertEquals(0, QuarkusTransaction.requiringNew().call(() -> Event.count("title", "ATT cannot store")));
+        assertEquals(0, QuarkusTransaction.requiringNew().call(() -> Attachment.count()));
+        assertEquals(files, storedFiles(), "the file written for the failed change is removed again");
+    }
+
+    /** UC-002 A6, A1, NFR-051: the store refuses a new Attachment of an existing event: the previous state stays, no file stays. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void a_change_whose_attachment_cannot_be_stored_keeps_the_previous_state() {
+        String slug = addEvent(eventForm("ATT cannot change"), file("old.pdf", PDF)).slug();
+        Set<String> files = storedFiles();
+        withFailingAttachmentInsert("uc002_att_change", () ->
+                submit(eventForm("ATT cannot change").with("id", String.valueOf(eventId(slug))).with("slug", slug)
+                        .with("location", "Neuer Ort"), file("new.pdf", PDF)).then().statusCode(400));
+
+        assertEquals(List.of("old.pdf"), attachmentsOf(slug).stream().map(a -> a.fileName).toList());
+        assertEquals("Genf", QuarkusTransaction.requiringNew().call(() -> Event.<Event>find("slug", slug).firstResult().location));
+        assertEquals(files, storedFiles());
+    }
+
+    /** UC-002 A8, NFR-051: a removal that fails keeps the event, its Attachment row and its file. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void a_removal_that_fails_keeps_the_event_and_its_attachments() {
+        String slug = addEvent(eventForm("ATT cannot remove"), file("keep.pdf", PDF)).slug();
+        Attachment attachment = attachmentsOf(slug).getFirst();
+        Path stored = Path.of("target/test-attachments").resolve(attachment.storageKey);
+        int eventId = eventId(slug);
+        QuarkusTransaction.requiringNew().run(() -> NativeSql.execute(
+                "CREATE TRIGGER uc002_att_remove BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'UC-002 A8 test'); END"));
+        try {
+            Csrf.given().formParam("id", eventId).when().redirects().follow(false).post("/anlaesse/delete").then().statusCode(500);
+        } finally {
+            QuarkusTransaction.requiringNew().run(() -> NativeSql.execute("DROP TRIGGER uc002_att_remove"));
+        }
+
+        assertEquals(1, QuarkusTransaction.requiringNew().call(() -> Event.count("slug", slug)));
+        assertEquals(1, attachmentsOf(slug).size());
+        assertTrue(Files.exists(stored), "the file of the Attachment stays");
+    }
+
+    /** UC-004 Post-F-1, NFR-051: the store refuses the Attachment of a new offer: nothing is recorded, no file stays. */
+    @Test
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void a_new_offer_whose_attachment_cannot_be_stored_leaves_nothing_behind() {
+        Set<String> files = storedFiles();
+        withFailingAttachmentInsert("uc004_att_add", () ->
+                offerForm("ATT cannot store offer", "att-" + UUID.randomUUID())
+                        .applyTo(withFile(Csrf.givenMultipart(), file("a.pdf", PDF)))
+                        .when().post("/volontariat").then().statusCode(400));
+
+        assertEquals(0, QuarkusTransaction.requiringNew().call(() -> VoluntaryService.count("organization", "ATT cannot store offer")));
+        assertEquals(files, storedFiles());
     }
 
     // ---- UC-002 BR-001, BR-009 ---------------------------------------------------------------------
@@ -400,5 +613,87 @@ class AttachmentTest {
                 throw new java.io.UncheckedIOException(e);
             }
         });
+    }
+
+    // ---- helpers for the offer tests and the failure tests -------------------------------------------------
+
+    private static Form offerForm(String organization, String slug) {
+        var values = new java.util.LinkedHashMap<String, String>();
+        values.put("slug", slug);
+        values.put("organization", organization);
+        values.put("organizationLink", "https://example.org");
+        values.put("location", "Peru");
+        values.put("description", "Beschreibung");
+        return new Form(values);
+    }
+
+    /** Stores an offer, with an Attachment when a file name is given; returns the id of that Attachment. Runs in a transaction. */
+    private static int seedOffer(String slug, String organization, String fileName, byte[] content) {
+        VoluntaryService offer = new VoluntaryService();
+        offer.slug = slug;
+        offer.organization = organization;
+        offer.organizationLink = "https://example.org";
+        offer.location = "Peru";
+        offer.description = "Beschreibung";
+        offer.persist();
+        return fileName == null ? 0 : attach(Attachment.VOLUNTARY_SERVICE, offer.id, 1, fileName, content);
+    }
+
+    private static void addToOffer(String slug, String fileName, byte[] content) {
+        VoluntaryService offer = VoluntaryService.find("slug", slug).firstResult();
+        int position = (int) Attachment.count("ownerType = ?1 and ownerId = ?2", Attachment.VOLUNTARY_SERVICE, offer.id) + 1;
+        attach(Attachment.VOLUNTARY_SERVICE, offer.id, position, fileName, content);
+    }
+
+    private static int attach(String ownerType, int ownerId, int position, String fileName, byte[] content) {
+        try {
+            Path directory = Path.of("target/test-attachments");
+            Files.createDirectories(directory);
+            String key = UUID.randomUUID().toString();
+            Files.write(directory.resolve(key), content);
+            Attachment attachment = new Attachment();
+            attachment.ownerType = ownerType;
+            attachment.ownerId = ownerId;
+            attachment.fileName = AttachmentRules.reduceName(fileName);
+            attachment.contentType = AttachmentRules.typeOf(fileName);
+            attachment.bytes = content.length;
+            attachment.storageKey = key;
+            attachment.position = position;
+            attachment.persist();
+            return attachment.id;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static int offerId(String slug) {
+        return QuarkusTransaction.requiringNew().call(() -> VoluntaryService.<VoluntaryService>find("slug", slug).firstResult().id);
+    }
+
+    private static List<Attachment> offerAttachments(String slug) {
+        return QuarkusTransaction.requiringNew().call(() -> Attachment.forOwner(Attachment.VOLUNTARY_SERVICE, offerId(slug)));
+    }
+
+    private static Instant offerLastChange(String slug) {
+        return QuarkusTransaction.requiringNew().call(() -> VoluntaryService.<VoluntaryService>find("slug", slug).firstResult().lastChange);
+    }
+
+    private static Set<String> storedFiles() {
+        try (var files = Files.list(Path.of("target/test-attachments"))) {
+            return files.map(f -> f.getFileName().toString()).collect(java.util.stream.Collectors.toSet());
+        } catch (java.io.IOException e) {
+            return Set.of();
+        }
+    }
+
+    /** Runs the action while the store refuses every new Attachment row, and removes the trigger again. */
+    private static void withFailingAttachmentInsert(String trigger, Runnable action) {
+        QuarkusTransaction.requiringNew().run(() -> NativeSql.execute(
+                "CREATE TRIGGER " + trigger + " BEFORE INSERT ON attachments BEGIN SELECT RAISE(ABORT, 'attachment test'); END"));
+        try {
+            action.run();
+        } finally {
+            QuarkusTransaction.requiringNew().run(() -> NativeSql.execute("DROP TRIGGER " + trigger));
+        }
     }
 }

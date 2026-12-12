@@ -9,7 +9,7 @@
 **Trigger:** The administrator wants to add, correct or remove a voluntary service offer.
 **Status:** Approved
 
-**Requirements:** [FR-008, FR-011, FR-012, FR-013, FR-033, FR-044, FR-048, FR-050, NFR-006, NFR-011, NFR-021, NFR-049, NFR-051](../requirements.md)
+**Requirements:** [FR-008, FR-011, FR-012, FR-013, FR-033, FR-044, FR-048, FR-050, NFR-006, NFR-011, NFR-021, NFR-049](../requirements.md)
 
 ## Preconditions
 

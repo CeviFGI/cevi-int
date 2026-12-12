@@ -5,11 +5,13 @@
         <polygon points="6,0 12,11 0,11" fill="currentColor"/>
     </svg>
     <h1>Der Anhang ist im Moment nicht verfügbar</h1>
-    {! UC-014 A3: the way back to the page the Attachment belongs to !}
-    <p>Bitte versuche es später noch einmal. Den Anlass oder das Angebot dazu findest du hier:</p>
+    {! UC-014 A3: the way back to the Event Page or Offer Page the Attachment belongs to !}
+    <p>Bitte versuche es später noch einmal.</p>
     <div class="cluster">
-        <a class="btn btn--primary" href="/anlaesse">Zu den Anlässen</a>
-        <a class="btn btn--ghost" href="/volontariat">Zum Volontariat</a>
+        {#if ownerPage}
+        <a class="btn btn--primary" href="{ownerPage}">Zurück {ownerKind}</a>
+        {/if}
+        <a class="btn btn--ghost" href="{listPage}">Zur Übersicht</a>
     </div>
 </div>
 </div>
