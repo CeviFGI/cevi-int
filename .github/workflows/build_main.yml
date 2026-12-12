@@ -24,13 +24,13 @@ jobs:
         cache: 'maven'
           
     - name: Build uber-jar and run tests (incl. Playwright e2e)
-      run: ./mvnw verify -Dquarkus.package.jar.type=uber-jar
+      run: ./mvnw verify -Drevision=${{ github.run_number }} -Dquarkus.package.jar.type=uber-jar
 
     - name: Archive uber-jar
       uses: actions/upload-artifact@v7
       with:
         name: fatjar
-        path: target/international-*-SNAPSHOT-runner.jar
+        path: target/international-*-runner.jar
 
     - name: Archive Playwright traces (on failure)
       if: failure()
@@ -41,7 +41,7 @@ jobs:
         if-no-files-found: ignore
 
     - name: Build regular jar
-      run: ./mvnw package
+      run: ./mvnw package -Drevision=${{ github.run_number }}
 
     - name: Archive regular jar
       uses: actions/upload-artifact@v7
