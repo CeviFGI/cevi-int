@@ -6,7 +6,7 @@
 **Use Case Name:** Sign In as Administrator
 **Primary Actor:** Administrator
 **Goal:** An administrator identifies themselves so that the maintenance functions for events and voluntary service offers become available, and gives up that access again when finished.
-**Status:** Done
+**Status:** Approved
 
 **Requirements:** [FR-019, FR-020, FR-021, FR-031](../requirements.md)
 
@@ -129,3 +129,7 @@ Signing out must be submitted through the sign-out form the system handed out to
 ### BR-010: The general administration entries lead to the right page
 
 The platform offers two general administration entries that need no knowledge of the sign-in address — one under the sign-in area and one at the top level of the site. Both behave alike: they lead a visitor who is not signed in to the sign-in page and a signed-in administrator to the start page.
+
+### BR-011: The sign-in page is reachable from every page without knowing its address
+
+Every page offers an unobtrusive way to the sign-in page at its bottom edge, so an administrator does not have to know or guess an address. It is offered only to a visitor without an established session; a signed-in administrator sees the running application version there instead (UC-007 BR-005). It stays at the bottom edge and out of the navigation, so that it does not draw ordinary visitors away from the content.

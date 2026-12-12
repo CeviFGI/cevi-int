@@ -6,7 +6,7 @@
 **Use Case Name:** View Site Information
 **Primary Actor:** Besucher, Operator
 **Goal:** A visitor learns who runs the platform and how their data is handled, and an operator can check which version of the application is running.
-**Status:** Done
+**Status:** Approved
 
 **Requirements:** [FR-024, FR-025, FR-026, FR-028, FR-039](../requirements.md)
 
@@ -87,3 +87,5 @@ The external sources on the presentation of the working group are grouped by the
 ### BR-005: Version information is not public
 
 The version page is reachable only with an established administrator session. It is written for operators, and naming the exact versions to anyone who asks makes it easier to look up which published weaknesses apply to the running system.
+
+Signed-in administrators see the application version at the bottom edge of every page, as a way to the version page (A1). Visitors without an administrator session never see it there.

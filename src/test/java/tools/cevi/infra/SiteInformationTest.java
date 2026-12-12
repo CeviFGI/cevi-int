@@ -110,6 +110,34 @@ public class SiteInformationTest {
         assertThat(body, containsString("<dt>Datenbankschema (Flyway)</dt>\n    <dd>" + schemaVersion + "</dd>"));
     }
 
+    /** BR-005: a signed-in administrator sees the version at the bottom of every page, linking to the version page. */
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/anlaesse", "/fgi", "/kontakt"})
+    @TestSecurity(user = "admin", roles = {"admin"})
+    void the_version_is_shown_to_an_administrator_on_every_page(String path) {
+        String applicationVersion = ConfigProvider.getConfig()
+                .getValue("quarkus.application.version", String.class);
+
+        String body = fetch(path);
+
+        assertThat(body, containsString("<a class=\"site-footer__admin\" href=\"/version\">Version "
+                + applicationVersion + "</a>"));
+        assertThat(body, not(containsString("href=\"/auth/login\"")));
+    }
+
+    /** BR-005 and UC-006 BR-011: a visitor sees the sign-in way instead and never the version. */
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/anlaesse", "/fgi", "/kontakt"})
+    void a_visitor_sees_the_sign_in_link_and_no_version(String path) {
+        String applicationVersion = ConfigProvider.getConfig()
+                .getValue("quarkus.application.version", String.class);
+
+        String body = fetch(path);
+
+        assertThat(body, containsString("<a class=\"site-footer__admin\" href=\"/auth/login\">Anmelden</a>"));
+        assertThat(body, not(containsString("Version " + applicationVersion)));
+    }
+
     /** A4 and BR-005: without an administrator session the version page leads to the sign-in page. */
     @Test
     void the_version_page_leads_to_sign_in_without_a_session() {

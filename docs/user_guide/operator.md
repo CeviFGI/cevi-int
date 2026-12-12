@@ -20,6 +20,7 @@ Use this when you want to check which version of the application is running and 
 
 **Good to know:**
 - Both versions are shown so you can tell whether a deployment and its migrations match.
+- While you have an Administrator Session, every page shows the application version at its bottom edge; choosing it opens the Version Page. Visitors without an Administrator Session never see it there.
 - The Version Page is not public. It is meant for operators, and naming the exact versions to anyone who asks would make it easier to look up which published weaknesses apply.
 
 **Result:** You have seen the version of the application and the Schema Version. Nothing was changed.

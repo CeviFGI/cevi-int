@@ -115,6 +115,12 @@
         </div>
         <div class="site-footer__base">
           <span>Unterstützt durch <a href="https://www.hosttech.ch/webhosting/cevihost/">Hosttech (Cevihost)</a></span>
+          {! UC-006 BR-011 / UC-007 BR-005: sign-in way for visitors, the running version for administrators !}
+          {#if inject:currentUser.versionForAdmin}
+          <a class="site-footer__admin" href="/version">Version {inject:currentUser.versionForAdmin}</a>
+          {#else}
+          <a class="site-footer__admin" href="/auth/login">Anmelden</a>
+          {/if}
           <span class="site-footer__marks" aria-hidden="true">
             <svg width="12" height="11" viewBox="0 0 12 11" focusable="false"><polygon points="6,0 12,11 0,11" fill="#C41333"/></svg>
             <svg width="12" height="11" viewBox="0 0 12 11" focusable="false"><polygon points="6,0 12,11 0,11" fill="#323394"/></svg>

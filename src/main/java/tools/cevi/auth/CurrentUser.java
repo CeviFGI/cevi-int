@@ -6,6 +6,7 @@ import io.vertx.ext.web.RoutingContext;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Exposes the verified state of the current request to the templates as {@code inject:currentUser}.
@@ -28,11 +29,22 @@ public class CurrentUser {
 
     private final SecurityIdentity identity;
     private final CurrentVertxRequest request;
+    private final String applicationVersion;
 
     @Inject
-    public CurrentUser(SecurityIdentity identity, CurrentVertxRequest request) {
+    public CurrentUser(SecurityIdentity identity, CurrentVertxRequest request,
+                       @ConfigProperty(name = "quarkus.application.version") String applicationVersion) {
         this.identity = identity;
         this.request = request;
+        this.applicationVersion = applicationVersion;
+    }
+
+    /**
+     * @return the application version for an administrator, {@code null} for everybody else
+     */
+    // UC-007 BR-005: the version is shown only with an established administrator session
+    public String getVersionForAdmin() {
+        return isAdmin() ? applicationVersion : null;
     }
 
     /** @return {@code true} if the request carries a verified session holding the admin role */

@@ -116,6 +116,7 @@ Use this when you want the Maintenance Functions for Events and Voluntary Servic
 - The session reaches the browser only over encrypted connections, out of reach of scripts in the page and out of requests that come from another website.
 - You sign out only through the form the platform handed out to your browser, not by following a link.
 - Two general administration entries need no knowledge of the sign-in address, one under the sign-in area and one at the top level of the site. Both lead you to the sign-in page if you are not signed in, and to the Start Page if you are.
+- Every page offers a small "Anmelden" link at its bottom edge that leads to the sign-in page, so you do not have to know an address. While you are signed in, the link gives way to the running application version.
 - Passwords are stored only in an irreversible form.
 
 **Result:** You have an Administrator Session and the Maintenance Functions are accessible. After you sign out, the session is ended and they are no longer accessible. If signing in failed, no session exists and the Maintenance Functions stay inaccessible.

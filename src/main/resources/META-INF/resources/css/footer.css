@@ -59,4 +59,11 @@
 .site-footer__base a { color: var(--on-inverse); }
 .site-footer__base a:hover { color: var(--on-dark); }
 
+.site-footer__admin {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    min-width: var(--tap-target);
+    justify-content: center;
+}
 .site-footer__marks { display: flex; gap: var(--space-2); }
