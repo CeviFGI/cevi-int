@@ -60,7 +60,7 @@ public class VoluntaryResource {
 
         public static native TemplateInstance list(List<VoluntaryService> services);
         public static native TemplateInstance detail(VoluntaryService service, PublicAddress share, List<Attachment> attachments);
-        public static native TemplateInstance form(long id, String slug, String organization, String organizationLink, String location, String description, List<Attachment> attachments, ValidationMessages validationMessages);
+        public static native TemplateInstance form(long id, Entry entry, List<Attachment> attachments, ValidationMessages validationMessages);
         public static native TemplateInstance delete(VoluntaryService service, boolean removalFailed);
     }
     /** The Offer List: every recorded offer, each entry leading to its Offer Page (UC-003 steps 1-2). */
@@ -98,7 +98,7 @@ public class VoluntaryResource {
     @RolesAllowed("admin")
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance add() {
-        return Templates.form(0, "", "", "", "", "", List.of(), ValidationMessages.none());
+        return Templates.form(0, new Entry("", "", "", "", ""), List.of(), ValidationMessages.none());
     }
 
     // UC-004 BR-001: only an administrator may add, change or remove offers
@@ -114,7 +114,7 @@ public class VoluntaryResource {
             throw new NotFoundException("VoluntaryService with id " + id + " not found");
         }
         // UC-004 A1: the form shows the current values, the Short Name included
-        return Templates.form(id, service.slug, service.organization, service.organizationLink, service.location, service.description,
+        return Templates.form(id, new Entry(service.slug, service.organization, service.organizationLink, service.location, service.description),
                 attachments.of(Attachment.VOLUNTARY_SERVICE, service.id), ValidationMessages.none());
     }
 
@@ -305,8 +305,7 @@ public class VoluntaryResource {
     private Response rejected(long id, Entry entry, Set<ValidationMessage> violations) {
         Log.info("Violations encountered while saving an offer: " + violations);
         return Response.status(Response.Status.BAD_REQUEST)
-                .entity(Templates.form(id, entry.slug(), entry.organization(), entry.organizationLink(),
-                        entry.location(), entry.description(), attachments.of(Attachment.VOLUNTARY_SERVICE, (int) id),
+                .entity(Templates.form(id, entry, attachments.of(Attachment.VOLUNTARY_SERVICE, (int) id),
                         ValidationMessages.of(violations)).render())
                 .build();
     }

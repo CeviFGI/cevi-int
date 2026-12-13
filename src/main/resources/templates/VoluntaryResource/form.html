@@ -27,7 +27,7 @@
             <div class="field {#if error}is-error{/if}">
                 <label for="organization">Organisation <span class="field__required">*</span></label>
                 <input type="text" id="organization" name="organization" maxlength="255"
-                       value="{organization}" required {#if error}aria-invalid="true"{/if}>
+                       value="{entry.organization}" required {#if error}aria-invalid="true"{/if}>
                 {#if error}<p class="field__error">{error}</p>{/if}
             </div>
             {/let}
@@ -36,7 +36,7 @@
             <div class="field {#if error}is-error{/if}">
                 <label for="organizationLink">Link zur Organisation <span class="field__required">*</span></label>
                 <input type="url" id="organizationLink" name="organizationLink" maxlength="255"
-                       value="{organizationLink}" placeholder="https://..." required
+                       value="{entry.organizationLink}" placeholder="https://..." required
                        aria-describedby="organizationLink-help" {#if error}aria-invalid="true"{/if}>
                 {#if error}<p class="field__error">{error}</p>{/if}
                 {!Without this the offer is a dead end — it is the Offer Page's primary control (FR-010, UC-003 BR-003).!}
@@ -48,7 +48,7 @@
             {#let error=validationMessages.messageFor('location')}
             <div class="field {#if error}is-error{/if}">
                 <label for="location">Ort <span class="field__required">*</span></label>
-                <input type="text" id="location" name="location" maxlength="255" value="{location}"
+                <input type="text" id="location" name="location" maxlength="255" value="{entry.location}"
                        required {#if error}aria-invalid="true"{/if}>
                 {#if error}<p class="field__error">{error}</p>{/if}
             </div>
@@ -58,7 +58,7 @@
             {#let error=validationMessages.messageFor('slug')}
             <div class="field {#if error}is-error{/if}">
                 <label for="slug">Slug</label>
-                <input type="text" id="slug" name="slug" maxlength="255" value="{slug}"
+                <input type="text" id="slug" name="slug" maxlength="255" value="{entry.slug}"
                        aria-describedby="slug-help" {#if error}aria-invalid="true"{/if}>
                 {#if error}<p class="field__error">{error}</p>{/if}
                 <span class="field__help" id="slug-help">Teil der Adresse dieses Volontariats und
@@ -73,7 +73,7 @@
             <div class="field {#if error}is-error{/if}">
                 <label for="description">Beschreibung <span class="field__required">*</span></label>
                 <textarea id="description" name="description" maxlength="65535" required
-                          {#if error}aria-invalid="true"{/if}>{description}</textarea>
+                          {#if error}aria-invalid="true"{/if}>{entry.description}</textarea>
                 {#if error}<p class="field__error">{error}</p>{/if}
                 <span class="field__help">Auf der Karte in der Liste erscheint nur der Anfang; den
                       ganzen Text zeigt die Seite des Angebots. Der erste Satz sollte deshalb

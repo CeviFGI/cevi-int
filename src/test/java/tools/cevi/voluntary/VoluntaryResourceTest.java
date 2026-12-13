@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.UUID;
 
 import io.quarkus.test.security.TestSecurity;
-import io.restassured.http.ContentType;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import tools.cevi.fixture.Csrf;
@@ -26,7 +25,7 @@ import static org.hamcrest.core.StringContains.containsString;
  * {@link VoluntaryBrowseTest}.
  */
 @QuarkusTest
-public class VoluntaryResourceTest {
+class VoluntaryResourceTest {
     @TestHTTPEndpoint(VoluntaryResource.class)
     @TestHTTPResource
     URL voluntaryEndpoint;
@@ -45,7 +44,7 @@ public class VoluntaryResourceTest {
 
     /** UC-006 BR-003: a visitor sees the offers but no maintenance links. */
     @Test
-    public void list_no_auth() {
+    void list_no_auth() {
         List<VoluntaryService> voluntaryServices = VoluntaryService.listAll();
         assertThat(voluntaryServices, is(not(empty())));
         given()
@@ -61,7 +60,7 @@ public class VoluntaryResourceTest {
     /** UC-006 BR-003, main success scenario step 7: a signed-in administrator sees the maintenance links. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void list_with_auth() {
+    void list_with_auth() {
         List<VoluntaryService> voluntaryServices = VoluntaryService.listAll();
         assertThat(voluntaryServices, is(not(empty())));
         given()
@@ -77,7 +76,7 @@ public class VoluntaryResourceTest {
 
     /** UC-004 BR-001, Pre-1: a visitor who is not signed in is sent to the sign-in page instead of the empty form. */
     @Test
-    public void add_form_no_auth() {
+    void add_form_no_auth() {
         given()
                 .redirects()
                 .follow(false)
@@ -91,7 +90,7 @@ public class VoluntaryResourceTest {
     /** UC-004 main success scenario steps 1 and 2: the administrator gets an empty offer form. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_form_with_auth() {
+    void add_form_with_auth() {
         given()
                 .when()
                 .get(addEndpoint)
@@ -102,7 +101,7 @@ public class VoluntaryResourceTest {
 
     /** UC-004 BR-001, Pre-1 (NFR-006): adding an offer without a session leads to the sign-in page. */
     @Test
-    public void add_submit_no_auth() {
+    void add_submit_no_auth() {
         Csrf.given().formParam("organization", "test org vol")
                 .formParam("organizationLink", "http://test.ch")
                 .formParam("location", "Bern")
@@ -118,7 +117,7 @@ public class VoluntaryResourceTest {
     /** UC-004 main success scenario: a complete entry is recorded and the Offer List presented. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_submit_with_auth() {
+    void add_submit_with_auth() {
         String organization = "CLEANUP add_submit_with_auth";
         VoluntaryFixture.createVoluntaryServiceWithRest(voluntaryEndpoint, organization);
 
@@ -129,7 +128,7 @@ public class VoluntaryResourceTest {
 
     /** UC-004 BR-001, Pre-1: a visitor who is not signed in gets no edit form. */
     @Test
-    public void edit_form_no_auth() {
+    void edit_form_no_auth() {
         String title = "CLEANUP edit_form_no_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -147,7 +146,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A1 step 1: the administrator gets the filled form of an existing offer. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_form_with_auth() {
+    void edit_form_with_auth() {
         String title = "CLEANUP edit_form_with_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -162,7 +161,7 @@ public class VoluntaryResourceTest {
 
     /** UC-004 BR-001, Pre-1 (NFR-006): changing an offer without a session leads to the sign-in page. */
     @Test
-    public void edit_submit_no_auth() {
+    void edit_submit_no_auth() {
         String title = "CLEANUP edit_submit_no_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -182,7 +181,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A1: the changed offer is recorded and no further offer is added. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void edit_submit_with_auth() {
+    void edit_submit_with_auth() {
         String title = "CLEANUP edit_submit_with_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -209,7 +208,7 @@ public class VoluntaryResourceTest {
 
     /** UC-004 BR-001, Pre-1: a visitor who is not signed in gets no Confirmation Page. */
     @Test
-    public void delete_no_auth() {
+    void delete_no_auth() {
         String title = "CLEANUP delete_no_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -227,7 +226,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A3 step 1, BR-003: the removal is first asked for on a Confirmation Page. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void delete_with_auth() {
+    void delete_with_auth() {
         String title = "CLEANUP delete_with_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -243,7 +242,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A3: the confirmed removal removes the offer. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void delete_confirmed_with_auth() {
+    void delete_confirmed_with_auth() {
         String title = "CLEANUP delete_confirmed_with_auth";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -266,7 +265,7 @@ public class VoluntaryResourceTest {
      */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void get_with_confirmed_parameter_does_not_delete() {
+    void get_with_confirmed_parameter_does_not_delete() {
         String title = "CLEANUP get_with_confirmed_parameter_does_not_delete";
         long id = VoluntaryFixture.createVoluntaryService(title);
 
@@ -287,7 +286,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A7: without a CSRF token the change is refused before it reaches the endpoint (NFR-011). */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_submit_without_csrf_token_is_rejected() {
+    void add_submit_without_csrf_token_is_rejected() {
         long voluntaryServiceCount = VoluntaryService.count();
 
         Csrf.givenWithoutToken()
@@ -306,7 +305,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A2, BR-005: the Organisation Link has to be a web address so it can never become a script link. */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void add_submit_rejects_non_web_organization_link() {
+    void add_submit_rejects_non_web_organization_link() {
         long voluntaryServiceCount = VoluntaryService.count();
 
         Csrf.given()
@@ -326,7 +325,7 @@ public class VoluntaryResourceTest {
     /** UC-004 BR-001, Pre-2 (NFR-006): a signed-in user without the administrator role cannot add or change an offer. */
     @Test
     @TestSecurity(user = "visitor", roles = { "user"})
-    public void submit_without_administrator_role_is_refused() {
+    void submit_without_administrator_role_is_refused() {
         long id = VoluntaryFixture.createVoluntaryService("CLEANUP UC-004 role check");
         long voluntaryServiceCount = VoluntaryService.count();
 
@@ -359,7 +358,7 @@ public class VoluntaryResourceTest {
     /** UC-004 BR-001, Pre-2 (NFR-006): a signed-in user without the administrator role cannot remove an offer. */
     @Test
     @TestSecurity(user = "visitor", roles = { "user"})
-    public void confirm_delete_without_administrator_role_is_refused() {
+    void confirm_delete_without_administrator_role_is_refused() {
         long id = VoluntaryFixture.createVoluntaryService("CLEANUP UC-004 role check delete");
         long voluntaryServiceCount = VoluntaryService.count();
 
@@ -375,7 +374,7 @@ public class VoluntaryResourceTest {
 
     /** UC-004 BR-001, Pre-1 (NFR-006): confirming a removal without a session leads to the sign-in page. */
     @Test
-    public void confirm_delete_without_session_is_refused() {
+    void confirm_delete_without_session_is_refused() {
         long id = VoluntaryFixture.createVoluntaryService("CLEANUP UC-004 anonymous delete");
         long voluntaryServiceCount = VoluntaryService.count();
 
@@ -394,7 +393,7 @@ public class VoluntaryResourceTest {
     /** UC-004 A7: a change or removal without a CSRF token is refused and stores nothing (NFR-011). */
     @Test
     @TestSecurity(user = "admin", roles = { "admin"})
-    public void change_and_removal_without_csrf_token_are_rejected() {
+    void change_and_removal_without_csrf_token_are_rejected() {
         long id = VoluntaryFixture.createVoluntaryService("CLEANUP UC-004 csrf");
         long voluntaryServiceCount = VoluntaryService.count();
 

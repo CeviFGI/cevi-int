@@ -183,10 +183,10 @@ class AttachmentTest {
     /** UC-002 BR-015: adding an Attachment moves the Last Change, so the News Feed lists the event as updated. */
     @Test
     @TestSecurity(user = "admin", roles = {"admin"})
-    void a_change_of_attachments_moves_the_last_change() throws InterruptedException {
+    void a_change_of_attachments_moves_the_last_change() {
         String slug = addEvent(eventForm("ATT lastchange")).slug();
         Instant before = lastChangeOf(slug);
-        Thread.sleep(10);
+        awaitAfter(before);
 
         submit(eventForm("ATT lastchange").with("id", String.valueOf(eventId(slug))).with("slug", slug), file("neu.pdf", PDF))
                 .then().statusCode(303);
@@ -305,7 +305,7 @@ class AttachmentTest {
 
         given().when().get("/anhang/" + id).then().statusCode(200);
 
-        assertEquals(before, QuarkusTransaction.requiringNew().call(() -> Attachment.count()));
+        assertEquals(before, attachmentCount());
         assertEquals(lastChange, QuarkusTransaction.requiringNew().call(() ->
                 Event.<Event>findById(Attachment.<Attachment>findById(id).ownerId).lastChange));
     }
@@ -324,7 +324,7 @@ class AttachmentTest {
         String list = page.substring(page.indexOf("<section class=\"attachments\""), page.indexOf("</section>", page.indexOf("<section class=\"attachments\"")));
         assertFalse(list.contains("http"), "the list names no other host");
         assertFalse(list.contains("<script") || list.contains("onclick"), "the list needs no script");
-        assertTrue(java.util.regex.Pattern.compile("(?:\\bsrc=|<link[^>]*\\bhref=)\"(https?:)?//").matcher(page).find() == false,
+        assertFalse(java.util.regex.Pattern.compile("(?:\\bsrc=|<link[^>]*\\bhref=)\"(https?:)?//").matcher(page).find(),
                 "no asset of another host (NFR-042)");
         assertFalse(java.util.regex.Pattern.compile("<script(?![^>]*\\bsrc=)").matcher(page).find(), "no inline script (C-021)");
     }
@@ -334,7 +334,7 @@ class AttachmentTest {
     /** UC-004 A1, BR-010; UC-002 BR-014, BR-015: removing, adding and renumbering on an offer; its Last Change moves. */
     @Test
     @TestSecurity(user = "admin", roles = {"admin"})
-    void an_offer_change_removes_adds_renumbers_and_moves_the_last_change() throws InterruptedException {
+    void an_offer_change_removes_adds_renumbers_and_moves_the_last_change() {
         String slug = "att-" + UUID.randomUUID();
         QuarkusTransaction.requiringNew().run(() -> {
             seedOffer(slug, "ATT change offer", "a.pdf", PDF);
@@ -344,7 +344,7 @@ class AttachmentTest {
         List<Attachment> before = offerAttachments(slug);
         Path removedFile = Path.of("target/test-attachments").resolve(before.get(1).storageKey);
         Instant lastChange = offerLastChange(slug);
-        Thread.sleep(10);
+        awaitAfter(lastChange);
 
         offerForm("ATT change offer", slug).with("id", String.valueOf(offerId(slug)))
                 .with("removeAttachment", String.valueOf(before.get(1).id))
@@ -425,7 +425,7 @@ class AttachmentTest {
         });
 
         assertEquals(0, QuarkusTransaction.requiringNew().call(() -> Event.count("title", "ATT cannot store")));
-        assertEquals(0, QuarkusTransaction.requiringNew().call(() -> Attachment.count()));
+        assertEquals(0L, attachmentCount());
         assertEquals(files, storedFiles(), "the file written for the failed change is removed again");
     }
 
@@ -678,10 +678,21 @@ class AttachmentTest {
         return QuarkusTransaction.requiringNew().call(() -> VoluntaryService.<VoluntaryService>find("slug", slug).firstResult().lastChange);
     }
 
+    private static long attachmentCount() {
+        return QuarkusTransaction.requiringNew().call(() -> Attachment.count());
+    }
+
+    /** Waits until the clock has moved past the instant, so a later Last Change is strictly after it. */
+    private static void awaitAfter(Instant instant) {
+        while (!Instant.now().isAfter(instant)) {
+            Thread.onSpinWait();
+        }
+    }
+
     private static Set<String> storedFiles() {
         try (var files = Files.list(Path.of("target/test-attachments"))) {
             return files.map(f -> f.getFileName().toString()).collect(java.util.stream.Collectors.toSet());
-        } catch (java.io.IOException e) {
+        } catch (java.io.IOException _) {
             return Set.of();
         }
     }
