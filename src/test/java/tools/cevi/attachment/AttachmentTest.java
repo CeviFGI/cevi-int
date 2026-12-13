@@ -679,7 +679,9 @@ class AttachmentTest {
     }
 
     private static long attachmentCount() {
-        return QuarkusTransaction.requiringNew().call(() -> Attachment.count());
+        // No method reference (java:S1612): Panache enhances only the direct call Attachment.count();
+        // 'Attachment::count' would bind to the unenhanced PanacheEntityBase.count() and throw.
+        return QuarkusTransaction.requiringNew().call(() -> Attachment.count()); // NOSONAR
     }
 
     /** Waits until the clock has moved past the instant, so a later Last Change is strictly after it. */
