@@ -21,6 +21,7 @@ import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -234,7 +235,8 @@ class AttachmentTest {
     /** UC-014 BR-003: the address is a number; anything else is not an Attachment and reveals no path. */
     @Test
     void the_address_names_no_path() {
-        given().when().get("/anhang/..%2F..%2Fetc%2Fpasswd").then().statusCode(404);
+        given().when().get("/anhang/..%2F..%2Fetc%2Fpasswd").then()
+                .statusCode(anyOf(equalTo(400), equalTo(404))); // Quarkus 4.0.2.1 rejects the encoded slash before the resource
         given().when().get("/anhang/abc").then().statusCode(404);
     }
 
