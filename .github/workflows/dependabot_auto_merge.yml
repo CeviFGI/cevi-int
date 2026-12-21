@@ -12,7 +12,9 @@ permissions:
 jobs:
   auto_merge:
     name: "Enable Auto-Merge"
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    # Only for pushes by Dependabot itself: a commit added by a person to a Dependabot branch
+    # starts the workflow as that person, who does not get the Dependabot secrets.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
