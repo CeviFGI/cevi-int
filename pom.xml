@@ -17,7 +17,7 @@
     <jacoco.version>0.8.16</jacoco.version>
     <playwright.version>1.66.1</playwright.version>
     <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
-    <owasp-html-sanitizer.version>20261110.1</owasp-html-sanitizer.version>
+    <owasp-html-sanitizer.version>20261223.1</owasp-html-sanitizer.version>
     <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
     <webjar-jodit.version>4.22.3</webjar-jodit.version>
     <maven.compiler.release>25</maven.compiler.release>
